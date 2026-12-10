@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.1';
+const VERSI_KLIEN = '2.7.3';
 
 
 
@@ -291,8 +291,8 @@ const pill = (st, kecil) => { const s = STATUS[st] || [st, 'p-gray']; return `<s
 function ring(pct, size = 44, warna) {
   pct = Math.max(0, Math.min(100, pct || 0));
   const r = (size - 6) / 2, c = 2 * Math.PI * r;
-  const w = warna || (pct >= 100 ? '#1E6138' : pct >= 60 ? '#5B4BB7' : pct >= 30 ? '#D9A11F' : '#E8823A');
-  return `<span class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${Math.round(pct)} persen"><svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"\x2f><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${w}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}"\x2f><\x2fsvg><b style="font-size:${size > 60 ? 15 : 11}px">${Math.round(pct)}%<\x2fb><\x2fspan>`;
+  const w = warna || (pct >= 100 ? 'var(--c-ok)' : pct >= 60 ? 'var(--c-mid)' : pct >= 30 ? 'var(--c-low)' : 'var(--c-kritis)');
+  return `<span class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${Math.round(pct)} persen"><svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"\x2f><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:${w}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}"\x2f><\x2fsvg><b style="font-size:${size > 60 ? 15 : 11}px">${Math.round(pct)}%<\x2fb><\x2fspan>`;
 }
 const bar = (pct, cls = '') => `<div class="bar ${cls}" role="progressbar" aria-valuenow="${Math.round(pct || 0)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0, Math.min(100, pct || 0))}%"><\x2fi><\x2fdiv>`;
 const av = (nama, cls = '', img) => `<span class="av t-${nada(nama)} ${cls}">${img ? `<img src="${img}" alt="">` : h(inisial(nama))}<\x2fspan>`;
@@ -523,7 +523,7 @@ function terapkanLogin(root, c, aset = {}) {
   const hero = q('hero');
   if (hero) {
     const pakai = c.latar === 'gambar' && aset.latar, g = (c.gelap ?? 70) / 100;
-    hero.style.backgroundImage = pakai ? `linear-gradient(180deg,rgba(31,30,46,${g}),rgba(31,30,46,${Math.min(0.96, g + 0.18)})),url("${aset.latar}")` : '';
+    hero.style.backgroundImage = pakai ? `linear-gradient(180deg,rgba(12,32,78,${g}),rgba(12,32,78,${Math.min(0.96, g + 0.18)})),url("${aset.latar}")` : '';
     if (pakai) hero.dataset.gambar = '1'; else delete hero.dataset.gambar;
   }
   const lg = q('logo');
@@ -666,7 +666,7 @@ function kartuKalender(kal) {
   return `<div class="card" id="kartuKal"><div class="card-h" style="margin-bottom:10px"><h3>${BULAN[b.getMonth()]} ${b.getFullYear()}<\x2fh3>
     <div class="row" style="gap:4px"><button class="icon-btn" style="width:32px;height:32px" data-aksi="kalGeser" data-d="-1" aria-label="Bulan sebelumnya">${ic('chevron-left')}<\x2fbutton><button class="icon-btn" style="width:32px;height:32px" data-aksi="kalGeser" data-d="1" aria-label="Bulan berikutnya">${ic('chevron-right')}<\x2fbutton><\x2fdiv><\x2fdiv>
     <div class="cal">${['M', 'S', 'S', 'R', 'K', 'J', 'S'].map(x => `<div class="dn">${x}<\x2fdiv>`).join('')}${sel}<\x2fdiv>
-    <div class="legend"><span><span class="dot" style="color:var(--violet)"><\x2fspan>Hari ini<\x2fspan><span><span class="dot" style="color:#9BC53D"><\x2fspan>Tenggat nilai<\x2fspan><span><span class="dot" style="color:var(--violet-2)"><\x2fspan>Bagi rapor<\x2fspan><\x2fdiv>
+    <div class="legend"><span><span class="dot" style="color:var(--violet)"><\x2fspan>Hari ini<\x2fspan><span><span class="dot" style="color:var(--c-sorot)"><\x2fspan>Tenggat nilai<\x2fspan><span><span class="dot" style="color:var(--violet-2)"><\x2fspan>Bagi rapor<\x2fspan><\x2fdiv>
     ${bulanIni.length ? `<div class="mt2">${bulanIni.map(x => `<div class="list-row sm" style="padding:8px 0"><span class="pill sm ${x.jenis === 'tenggat' ? 'p-lime' : x.jenis === 'rapor' ? 'p-lav' : 'p-gray'}">${fmt.tgl(x.tanggal)}<\x2fspan><span class="grow">${h(x.judul)}<\x2fspan><\x2fdiv>`).join('')}<\x2fdiv>` : ''}<\x2fdiv>`;
 }
 AKSI.kalGeser = t => {
@@ -700,8 +700,8 @@ Object.assign(AKSI, {
 
 async function siapChart() { for (let i = 0; i < 40 && !window.Chart; i++) await sleep(100); return !!window.Chart; }
 function warnaGrafik() {
-  const g = document.documentElement.dataset.theme === 'dark';
-  return { teks: g ? '#A6A5B8' : '#6B6A7A', grid: g ? '#2E2D42' : '#EEEDF3', bar: g ? '#4D4A6B' : '#1F1E2E', sorot: '#D4F27A', L: g ? '#8F80F0' : '#1F1E2E', P: '#B8A6F2', kkm: '#5B4BB7' };
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+  return { teks: v('--muted'), grid: v('--line-2'), bar: v('--c-bar'), sorot: v('--c-sorot'), L: v('--c-l'), P: v('--c-p'), kkm: v('--c-kkm') };
 }
 async function grafik(idCanvas, cfg, cadangan) {
   const cv = document.getElementById(idCanvas); if (!cv) return;
@@ -713,7 +713,7 @@ async function grafik(idCanvas, cfg, cadangan) {
 }
 function batangHtml(label, nilai, maks, sorot) {
   maks = maks || Math.max(1, ...nilai.map(v => v || 0));
-  return `<div style="display:flex;align-items:flex-end;gap:6px;height:100%;padding-top:16px">${label.map((l, i) => `<div style="flex:1;min-width:14px;text-align:center" title="${h(l)}: ${fmt.n(nilai[i], 1)}"><div class="xs b">${nilai[i] === null ? '' : fmt.n(nilai[i], 1)}<\x2fdiv><div style="height:${Math.round(((nilai[i] || 0) / maks) * 200)}px;border-radius:8px 8px 3px 3px;background:${i === sorot ? '#D4F27A' : 'var(--btn-dark)'};margin-top:4px"><\x2fdiv><div class="xs muted clip" style="margin-top:6px">${h(l)}<\x2fdiv><\x2fdiv>`).join('')}<\x2fdiv>`;
+  return `<div style="display:flex;align-items:flex-end;gap:6px;height:100%;padding-top:16px">${label.map((l, i) => `<div style="flex:1;min-width:14px;text-align:center" title="${h(l)}: ${fmt.n(nilai[i], 1)}"><div class="xs b">${nilai[i] === null ? '' : fmt.n(nilai[i], 1)}<\x2fdiv><div style="height:${Math.round(((nilai[i] || 0) / maks) * 200)}px;border-radius:8px 8px 3px 3px;background:${i === sorot ? 'var(--c-sorot)' : 'var(--c-bar)'};margin-top:4px"><\x2fdiv><div class="xs muted clip" style="margin-top:6px">${h(l)}<\x2fdiv><\x2fdiv>`).join('')}<\x2fdiv>`;
 }
 
 
@@ -762,7 +762,7 @@ function dashAdmin(el, d) {
   const f = S.ui.fRata || (S.ui.fRata = { mapel: '', tingkat: '', jurusan: '' });
   const jurusan = [...new Set(d.rataKelas.map(k => k.konsentrasi).filter(Boolean))];
   const st = d.status, totLembar = st.final + st.lengkap + st.sedang + st.belum || 1;
-  const seg = [['final', '#1E6138', 'Final'], ['lengkap', '#9BC53D', 'Lengkap'], ['sedang', '#B8A6F2', 'Sedang Diisi'], ['belum', '#F4A27A', 'Belum Diisi']];
+  const seg = [['final', 'var(--c-final)', 'Final'], ['lengkap', 'var(--c-lengkap)', 'Lengkap'], ['sedang', 'var(--c-sedang)', 'Sedang Diisi'], ['belum', 'var(--c-belum)', 'Belum Diisi']];
   const totSiswa = d.komposisi.reduce((a, k) => a + k.L + k.P, 0) || 1;
   el.innerHTML = `<div class="g c-main"><div class="stack">
     <div class="dark-card row between" style="gap:20px;padding:26px 28px;align-items:center">
@@ -772,7 +772,7 @@ function dashAdmin(el, d) {
         <div class="sm muted">${ic('alarm')} Tenggat pengisian nilai <b style="color:#fff">${fmt.tgl(p.tenggat, true)}<\x2fb> \u00b7 ${sisaTeks(p)}<\x2fdiv>
       <\x2fdiv>
       <div class="row" style="gap:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 18px">
-        ${ring(d.progres, 72, '#D4F27A')}<div><b>Nilai terisi<\x2fb><div class="sm muted">${siap} dari ${d.kesiapan.length} rombel siap cetak<\x2fdiv><\x2fdiv>
+        ${ring(d.progres, 72, 'var(--hero-aksen)')}<div><b>Nilai terisi<\x2fb><div class="sm muted">${siap} dari ${d.kesiapan.length} rombel siap cetak<\x2fdiv><\x2fdiv>
         <button class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)" data-aksi="toggleKunci">${ic(S.kunci ? 'unlock' : 'lock')} ${S.kunci ? 'Buka Periode' : 'Kunci Periode'}<\x2fbutton>
       <\x2fdiv>
     <\x2fdiv>
@@ -782,7 +782,7 @@ function dashAdmin(el, d) {
       ${kpi({ ikon: 'door-open', tone: 'peach', v: fmt.n(d.kpi.kelas), l: 'Rombel kelas', s: `${d.kpi.jurusan} konsentrasi keahlian` })}
       ${kpi({ ikon: 'journal-bookmark', tone: 'butter', v: fmt.n(d.kpi.mapel), l: 'Mata pelajaran aktif', s: 'Kurikulum Merdeka' })}
     <\x2fdiv>
-    <div class="card"><div class="card-h"><div><h3>Rata-rata Nilai per Kelas<\x2fh3><p>Batang lime = rata-rata tertinggi \u00b7 garis putus = batas ketuntasan ${fmt.n(S.set.batas_ketuntasan || 75)}<\x2fp><\x2fdiv>
+    <div class="card"><div class="card-h"><div><h3>Rata-rata Nilai per Kelas<\x2fh3><p>Batang cyan = rata-rata tertinggi \u00b7 garis putus = batas ketuntasan ${fmt.n(S.set.batas_ketuntasan || 75)}<\x2fp><\x2fdiv>
       <div class="row"><select class="in sm" style="width:auto" data-frata="mapel" aria-label="Filter mapel">${opsi(d.mapelOpsi.map(m => [m.id, m.nama]), f.mapel, 'Semua mapel')}<\x2fselect>
       <select class="in sm" style="width:auto" data-frata="tingkat" aria-label="Filter tingkat">${opsi(['X', 'XI', 'XII'].map(t => [t, 'Tingkat ' + t]), f.tingkat, 'Semua tingkat')}<\x2fselect>
       <select class="in sm" style="width:auto" data-frata="jurusan" aria-label="Filter jurusan">${opsi(jurusan, f.jurusan, 'Semua jurusan')}<\x2fselect><\x2fdiv><\x2fdiv>
@@ -791,8 +791,8 @@ function dashAdmin(el, d) {
       <div class="card"><div class="card-h"><div><h3>Status Pengisian Nilai<\x2fh3><p>${totLembar} lembar kelas-mapel periode ini<\x2fp><\x2fdiv><\x2fdiv>
         <div class="stack-bar">${seg.map(s => `<i style="width:${st[s[0]] / totLembar * 100}%;background:${s[1]}" title="${s[2]}: ${st[s[0]]}"><\x2fi>`).join('')}<\x2fdiv>
         <div class="g c2 mt3" style="gap:14px">${seg.map(s => `<div><div class="xs muted row" style="gap:6px"><span class="dot" style="color:${s[1]}"><\x2fspan>${s[2]}<\x2fdiv><div style="font-size:22px;font-weight:800">${st[s[0]]}<\x2fdiv><div class="xs muted">${Math.round(st[s[0]] / totLembar * 100)}% lembar<\x2fdiv><\x2fdiv>`).join('')}<\x2fdiv><\x2fdiv>
-      <div class="card"><div class="card-h"><div><h3>Komposisi Siswa<\x2fh3><p>Sebaran laki-laki dan perempuan per konsentrasi<\x2fp><\x2fdiv><div class="row xs muted"><span class="row" style="gap:4px"><span class="dot" style="color:var(--btn-dark)"><\x2fspan>L<\x2fspan><span class="row" style="gap:4px"><span class="dot" style="color:#B8A6F2"><\x2fspan>P<\x2fspan><\x2fdiv><\x2fdiv>
-        ${d.komposisi.map(k => `<div class="mb2"><div class="row between sm"><b>${h(k.nama)}<\x2fb><span class="muted xs">${k.L + k.P} siswa (${k.L} L \x2f ${k.P} P)<\x2fspan><\x2fdiv><div class="stack-bar mt1" style="height:10px"><i style="width:${k.L / ((k.L + k.P) || 1) * 100}%;background:var(--btn-dark)"><\x2fi><i style="width:${k.P / ((k.L + k.P) || 1) * 100}%;background:#B8A6F2"><\x2fi><\x2fdiv><\x2fdiv>`).join('') || kosong('Belum ada kelas', '')}
+      <div class="card"><div class="card-h"><div><h3>Komposisi Siswa<\x2fh3><p>Sebaran laki-laki dan perempuan per konsentrasi<\x2fp><\x2fdiv><div class="row xs muted"><span class="row" style="gap:4px"><span class="dot" style="color:var(--c-l)"><\x2fspan>L<\x2fspan><span class="row" style="gap:4px"><span class="dot" style="color:var(--c-p)"><\x2fspan>P<\x2fspan><\x2fdiv><\x2fdiv>
+        ${d.komposisi.map(k => `<div class="mb2"><div class="row between sm"><b>${h(k.nama)}<\x2fb><span class="muted xs">${k.L + k.P} siswa (${k.L} L \x2f ${k.P} P)<\x2fspan><\x2fdiv><div class="stack-bar mt1" style="height:10px"><i style="width:${k.L / ((k.L + k.P) || 1) * 100}%;background:var(--c-l)"><\x2fi><i style="width:${k.P / ((k.L + k.P) || 1) * 100}%;background:var(--c-p)"><\x2fi><\x2fdiv><\x2fdiv>`).join('') || kosong('Belum ada kelas', '')}
         <div class="row between sm mt2 muted"><span>Total rasio<\x2fspan><b style="color:var(--text)">${Math.round(d.komposisi.reduce((a, k) => a + k.L, 0) / totSiswa * 100)}% L \u00b7 ${Math.round(d.komposisi.reduce((a, k) => a + k.P, 0) / totSiswa * 100)}% P<\x2fb><\x2fdiv><\x2fdiv>
     <\x2fdiv>
     <div class="card"><div class="card-h"><div><h3>Jumlah Siswa per Kelas<\x2fh3><p>Diurutkan per tingkat<\x2fp><\x2fdiv><\x2fdiv><div class="chart-box" style="height:240px"><canvas id="chSiswa" role="img" aria-label="Grafik jumlah siswa per kelas"><\x2fcanvas><\x2fdiv><\x2fdiv>
@@ -906,9 +906,9 @@ function dashGuru(el, d) {
       <div class="row"><button class="btn btn-sm btn-out" data-aksi="buka" data-hal="rapor" data-param='${h(JSON.stringify({ id_kelas: w.id_kelas }))}'>Rapor & Leger<\x2fbutton><button class="btn btn-sm btn-lime" data-aksi="buka" data-hal="kelasku" data-param='${h(JSON.stringify({ id_kelas: w.id_kelas }))}'>Buka Kelas Saya ${ic('arrow-right')}<\x2fbutton><\x2fdiv><\x2fdiv><\x2fdiv>`).join('')}
   <\x2fdiv>
   <aside class="rail stack">
-    <div class="dark-card"><div class="row xs b" style="color:#C9C8D8">${ic('lightning-charge-fill')} Periode aktif<span class="dot" style="margin-left:auto;color:${S.kunci ? '#F4A27A' : 'var(--lime)'}"><\x2fspan><\x2fdiv>
-      ${S.kunci ? `<p class="sm" style="color:#C9C8D8">Periode pengisian sudah <b style="color:#fff">dikunci<\x2fb>. Data hanya dapat dilihat.<\x2fp>` : `<p class="sm" style="color:#C9C8D8;margin-bottom:4px">Tenggat penutupan pengisian nilai semester ${h(S.sem.toLowerCase())}:<\x2fp>
-      <div class="row" style="align-items:baseline;gap:6px"><span style="font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--lime)">${p.sisaHari === null ? '\u2013' : Math.max(0, p.sisaHari)}<\x2fspan><span class="sm">hari lagi<\x2fspan><\x2fdiv>`}
+    <div class="dark-card"><div class="row xs b" style="color:var(--on-dark-muted)">${ic('lightning-charge-fill')} Periode aktif<span class="dot" style="margin-left:auto;color:${S.kunci ? '#FFC3A1' : 'var(--hero-aksen)'}"><\x2fspan><\x2fdiv>
+      ${S.kunci ? `<p class="sm" style="color:var(--on-dark-muted)">Periode pengisian sudah <b style="color:#fff">dikunci<\x2fb>. Data hanya dapat dilihat.<\x2fp>` : `<p class="sm" style="color:var(--on-dark-muted);margin-bottom:4px">Tenggat penutupan pengisian nilai semester ${h(S.sem.toLowerCase())}:<\x2fp>
+      <div class="row" style="align-items:baseline;gap:6px"><span style="font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--hero-aksen)">${p.sisaHari === null ? '\u2013' : Math.max(0, p.sisaHari)}<\x2fspan><span class="sm">hari lagi<\x2fspan><\x2fdiv>`}
       <div class="note xs mt2" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#fff">${ic('calendar-event')} Batas akhir: ${fmt.tgl(p.tenggat, true)}, 23.59<\x2fdiv>
       ${S.kunci ? '' : `<button class="btn btn-lime btn-block mt2" data-aksi="buka" data-hal="nilai">Tinjau Nilai Kelas ${ic('arrow-right')}<\x2fbutton>`}<\x2fdiv>
     ${kartuKalender(d.kalender)}
@@ -1258,8 +1258,8 @@ function renderLembar(el) {
   <div class="fx mb2"><span class="ref" id="fxRef">\u2014<\x2fspan><span class="muted">fx<\x2fspan><span class="val" id="fxVal">Pilih sel untuk melihat isinya.<\x2fspan><span class="xs muted hide-sm">Tab \x2f Enter \x2f panah untuk pindah sel<\x2fspan><\x2fdiv>
   <div id="lbGrid"><\x2fdiv>
   <div class="g c4 mt3" id="lbStat"><\x2fdiv>
-  <div class="dockbar"><span class="dot" style="color:var(--lime)"><\x2fspan><b id="dkTeks">\u2014<\x2fb><div class="bar"><i id="dkBar" style="width:0"><\x2fi><\x2fdiv><b id="dkPct" class="tnum" style="color:var(--lime)">0%<\x2fb>
-    <span class="sm grow" id="dkStatus" style="color:#C9C8D8"><\x2fspan>
+  <div class="dockbar"><span class="dot" style="color:var(--hero-aksen)"><\x2fspan><b id="dkTeks">\u2014<\x2fb><div class="bar"><i id="dkBar" style="width:0"><\x2fi><\x2fdiv><b id="dkPct" class="tnum" style="color:var(--hero-aksen)">0%<\x2fb>
+    <span class="sm grow" id="dkStatus" style="color:var(--on-dark-muted)"><\x2fspan>
     ${L.ro ? '' : `<button class="btn btn-lime" data-aksi="lembarSimpan">${ic('floppy')} Simpan draf sekarang<\x2fbutton>`}<\x2fdiv>`;
   $('#lbModeTP', el).addEventListener('change', e => { L.modeTP = e.target.checked; lsSet('erapor_kolomTP', L.modeTP); buatGridLembar(); });
   const nisn = $('#lbNisn', el); if (nisn) nisn.addEventListener('change', e => { L.sheet.nisnMode = e.target.checked; toast(e.target.checked ? 'Mode NISN aktif: kolom pertama data tempelan harus NISN.' : 'Mode NISN nonaktif: data ditempel mengikuti urutan baris.', 'info'); });
@@ -2023,7 +2023,7 @@ async function idnPratinjauLangsung() {
     if (no !== idnPrevNo || !document.body.contains(box)) return;
     const fr = document.createElement('iframe');
     fr.title = 'Pratinjau tata letak Identitas Peserta Didik';
-    fr.style.cssText = 'position:absolute;top:0;left:0;width:840px;height:1200px;border:0;transform-origin:0 0;background:#e9e8ef';
+    fr.style.cssText = 'position:absolute;top:0;left:0;width:840px;height:1200px;border:0;transform-origin:0 0;background:#E3EBF6';
     fr.addEventListener('load', () => {
       try { const tinggi = fr.contentDocument.documentElement.scrollHeight, sk = box.clientWidth / 840; fr.style.height = tinggi + 'px'; fr.style.transform = `scale(${sk})`; box.style.height = Math.ceil(tinggi * sk) + 'px'; } catch (e) {   }
     });
@@ -2076,7 +2076,7 @@ function renderIdnAtur(cfgPakai) {
           <button class="btn btn-sm btn-out mt2" data-aksi="idnTbAwal">${ic('arrow-counterclockwise')} Tata letak bawaan<\x2fbutton>
           <p class="xs muted mt2">Isi yang panjang (mis. alamat) membuat baris turun dan tabel tampak renggang: perkecil <b>lebar kolom label<\x2fb> atau <b>ukuran huruf<\x2fb> sampai isinya muat. Garis merah di pratinjau berarti isi melebihi satu halaman.<\x2fp><\x2fdiv>
         <div><div class="row between mb1" style="align-items:center;gap:8px"><select class="in" id="idnPrevSiswa" style="max-width:280px" aria-label="Siswa untuk pratinjau">${opsi(I.baris.map(b => [b.id_siswa, b.nama]), I.prevSiswa || (I.baris[0] || {}).id_siswa || '')}<\x2fselect><button class="btn btn-sm btn-out" data-aksi="idnPrevSegar">${ic('arrow-clockwise')} Segarkan<\x2fbutton><\x2fdiv>
-          <div id="idnPrevBox" style="position:relative;overflow:hidden;border-radius:12px;background:#e9e8ef;min-height:140px"><div class="xs muted" style="padding:16px">Memuat pratinjau\u2026<\x2fdiv><\x2fdiv>
+          <div id="idnPrevBox" style="position:relative;overflow:hidden;border-radius:12px;background:#E3EBF6;min-height:140px"><div class="xs muted" style="padding:16px">Memuat pratinjau\u2026<\x2fdiv><\x2fdiv>
           <div class="xs muted mt1">Pilih siswa dengan alamat terpanjang untuk menguji tata letak.<\x2fdiv><\x2fdiv><\x2fdiv><\x2fdiv>
     <div class="card mt3"><h3 class="mb2">Margin tiap lembar (cm)<\x2fh3><p class="xs muted mb2">Terpisah dari margin rapor. Ukuran kertas dan jenis huruf tetap mengikuti menu Tata Cetak Rapor. Bila isi sebuah lembar melebihi satu halaman, pratinjau menandainya dengan garis merah.<\x2fp>
       <div class="tw"><table class="tbl"><thead><tr><th>Lembar<\x2fth><th>Atas<\x2fth><th>Bawah<\x2fth><th>Kiri<\x2fth><th>Kanan<\x2fth><\x2ftr><\x2fthead><tbody>${ID_HAL.map(x => `<tr><td><b>${x[1]}<\x2fb><\x2ftd>${['atas', 'bawah', 'kiri', 'kanan'].map(sisi => `<td><input class="in idnMg" type="number" min="0" max="8" step="0.1" data-h="${x[0]}" data-s="${sisi}" value="${c.margin[x[0]][sisi]}" style="width:92px" aria-label="Margin ${sisi} ${x[1]}"><\x2ftd>`).join('')}<\x2ftr>`).join('')}<\x2ftbody><\x2ftable><\x2fdiv><\x2fdiv>`;
@@ -3107,7 +3107,7 @@ function matriks() {
   $('#mapelIsi').innerHTML = `<div class="card mb3"><div class="row between"><div class="row"><span class="xs muted b">Tingkat<\x2fspan><div class="seg">${[['', 'Semua']].concat(['X', 'XI', 'XII'].map(t => [t, 'Kelas ' + t])).map(x => `<button class="${f.tingkat === x[0] ? 'aktif' : ''}" data-aksi="mxFilter" data-k="tingkat" data-v="${x[0]}">${x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
       <span class="xs muted b">Jurusan<\x2fspan><div class="seg">${[['', 'Semua']].concat(jurusanList().map(j => [j, singkat('X ' + j).replace(/^X /, '')])).map(x => `<button class="${f.jurusan === x[0] ? 'aktif' : ''}" data-aksi="mxFilter" data-k="jurusan" data-v="${h(x[0])}" title="${h(x[0])}">${h(x[1])}<\x2fbutton>`).join('')}<\x2fdiv><\x2fdiv>
     <div class="row"><button class="btn btn-sm btn-out" data-aksi="mxSalinSem">${ic('arrow-counterclockwise')} Salin dari semester lalu<\x2fbutton><button class="btn btn-sm btn-out" data-aksi="mxSalinKelas">${ic('files')} Salin susunan rombel<\x2fbutton><button class="btn btn-lime" data-aksi="mxSimpan" ${nUbah ? '' : 'disabled'}>${ic('floppy')} Simpan mapel per rombel${nUbah ? ` (${nUbah})` : ''}<\x2fbutton><\x2fdiv><\x2fdiv><\x2fdiv>
-  <div class="card p0"><div class="card-h" style="padding:16px 22px 0"><h3><span class="dot" style="color:#9BC53D"><\x2fspan> Mapel per rombel (${kelas.length} kelas \u00d7 ${mapel.length} mapel)<\x2fh3><span class="xs muted">Klik sel untuk menandai mapel yang diajarkan dan tercetak di rapor kelas tersebut<\x2fspan><\x2fdiv>
+  <div class="card p0"><div class="card-h" style="padding:16px 22px 0"><h3><span class="dot" style="color:var(--c-lengkap)"><\x2fspan> Mapel per rombel (${kelas.length} kelas \u00d7 ${mapel.length} mapel)<\x2fh3><span class="xs muted">Klik sel untuk menandai mapel yang diajarkan dan tercetak di rapor kelas tersebut<\x2fspan><\x2fdiv>
     <div class="sheet-wrap mt2" style="border:0;border-radius:0;border-top:1px solid var(--line)"><table class="tbl mx"><thead><tr><th style="left:0;position:sticky;z-index:4;min-width:170px">Rombel kelas<\x2fth>${mapel.map(m => `<th style="min-width:150px;white-space:normal">${h(m.nama_mapel)}<div class="xs mono" style="font-weight:500">${h(m.kode)} \u00b7 ${RE_AIK_C.test(m.kelompok) ? 'AIK' : /^A/.test(m.kelompok) ? 'Umum' : 'Kejuruan'}<\x2fdiv><button class="btn btn-xs btn-ghost c-vio" style="padding:0;height:22px" data-aksi="mxKolom" data-m="${m.id_mapel}">${ic('check2-all')} Semua kelas<\x2fbutton><\x2fth>`).join('')}<\x2ftr><\x2fthead><tbody>
     ${kelas.map(k => `<tr><td style="position:sticky;left:0;z-index:2;background:var(--card)"><b>${h(singkat(k.nama_kelas))}<\x2fb> <span class="pill sm p-lime">${jml[k.id_kelas] || 0} siswa<\x2fspan><div><button class="btn btn-xs btn-ghost c-vio" style="padding:0;height:22px" data-aksi="mxBaris" data-k="${k.id_kelas}">${ic('check2-all')} Semua mapel<\x2fbutton><\x2fdiv><\x2ftd>${mapel.map(m => { const key = k.id_kelas + '|' + m.id_mapel, on = aktif(key); return `<td><button class="cell ${on ? '' : 'kosong'} ${key in mx.ubah ? 'ubah' : ''}" style="min-width:130px" data-aksi="mxSel" data-key="${key}" aria-pressed="${on}" aria-label="${h(m.nama_mapel)} untuk ${h(k.nama_kelas)}">${on ? `${ic('check-circle-fill', 'c-ok')}<b class="sm">Diajarkan<\x2fb>` : `${ic('plus')} Tambahkan`}<\x2fbutton><\x2ftd>`; }).join('')}<\x2ftr>`).join('') || `<tr><td>${kosong('Belum ada kelas', '')}<\x2ftd><\x2ftr>`}<\x2ftbody><\x2ftable><\x2fdiv>
     <div class="card-f"><span class="sm">${ic('check-circle-fill', 'c-ok')} <b>${terisi}<\x2fb> mapel aktif di ${kelas.length} kelas${nUbah ? ` \u00b7 <b class="c-warn">${nUbah} perubahan belum disimpan<\x2fb>` : ''}<\x2fspan><span class="xs muted">Nilai yang sudah ada tetap aman walau mapel dinonaktifkan dari rombel.<\x2fspan><\x2fdiv><\x2fdiv>`;
@@ -3189,7 +3189,7 @@ async function hEkskul(el) {
       <button class="icon-btn" style="width:34px;height:34px" data-aksi="eksForm" data-id="${e.id_ekskul}" aria-label="Ubah">${ic('pencil')}<\x2fbutton><button class="icon-btn" style="width:34px;height:34px" data-aksi="eksHapusM" data-id="${e.id_ekskul}" aria-label="Hapus">${ic('trash')}<\x2fbutton><\x2fdiv>`).join('') || kosong('Belum ada ekskul', 'Tambahkan ekstrakurikuler resmi sekolah.')}<\x2fdiv>
   <div class="card"><div class="card-h"><div class="row" style="flex-wrap:nowrap"><div class="ib t-lime">${ic('book')}<\x2fdiv><div><h3>Konfigurasi templat kalimat CP otomatis<\x2fh3><p>Dipakai saat guru menyusun CP dari daftar Tujuan Pembelajaran (TP).<\x2fp><\x2fdiv><\x2fdiv><\x2fdiv>
     <div class="tile soft row mb3" style="flex-wrap:nowrap"><span class="pill p-lav mono">{TP}<\x2fspan><div class="grow sm">Token <b>{TP}<\x2fb> otomatis diganti teks Tujuan Pembelajaran yang dipilih guru.<\x2fdiv><button class="btn btn-xs btn-ghost c-vio" data-aksi="salinToken">${ic('copy')} Salin token<\x2fbutton><\x2fdiv>
-    <div class="f mb3"><div class="row between"><label for="cpT"><span class="dot" style="color:#9BC53D"><\x2fspan> Templat CP Tinggi<\x2flabel><span class="xs muted" id="cpTn">${W.t.length} \x2f 300<\x2fspan><\x2fdiv><textarea class="in" id="cpT" rows="3" maxlength="300">${h(W.t)}<\x2ftextarea><span class="help">Untuk siswa dengan capaian tertinggi pada TP tertentu.<\x2fspan><\x2fdiv>
+    <div class="f mb3"><div class="row between"><label for="cpT"><span class="dot" style="color:var(--c-ok)"><\x2fspan> Templat CP Tinggi<\x2flabel><span class="xs muted" id="cpTn">${W.t.length} \x2f 300<\x2fspan><\x2fdiv><textarea class="in" id="cpT" rows="3" maxlength="300">${h(W.t)}<\x2ftextarea><span class="help">Untuk siswa dengan capaian tertinggi pada TP tertentu.<\x2fspan><\x2fdiv>
     <div class="f mb3"><div class="row between"><label for="cpR"><span class="dot" style="color:#E8823A"><\x2fspan> Templat CP Rendah \x2f perlu bimbingan<\x2flabel><span class="xs muted" id="cpRn">${W.r.length} \x2f 300<\x2fspan><\x2fdiv><textarea class="in" id="cpR" rows="3" maxlength="300">${h(W.r)}<\x2ftextarea><span class="help">Rekomendasi pembinaan pada TP yang belum optimal.<\x2fspan><\x2fdiv>
     <div class="lbl mb2">${ic('eye')} Pratinjau hasil cetak (simulasi)<\x2fdiv>
     <div class="tw"><table class="tbl"><tbody><tr><td style="width:110px"><span class="pill sm p-lime">CP Tinggi<\x2fspan><\x2ftd><td class="sm" id="cpPrevT"><\x2ftd><\x2ftr><tr><td><span class="pill sm p-peach">CP Rendah<\x2fspan><\x2ftd><td class="sm" id="cpPrevR"><\x2ftd><\x2ftr><\x2ftbody><\x2ftable><\x2fdiv>
@@ -3383,7 +3383,7 @@ function hPengaturan(el) {
       <div class="f"><label for="pg_alamat">Alamat lengkap instansi<\x2flabel><textarea class="in" id="pg_alamat" data-set="alamat" rows="3">${h(W.alamat)}<\x2ftextarea><\x2fdiv>
       ${fld('kota', 'Kota \x2f tempat cetak rapor')}${fld('kepala_sekolah', 'Nama kepala sekolah (beserta gelar)')}
       <div class="fg c2"><div class="f"><span class="lbl">Jenis identitas<\x2fspan><div class="seg" id="pgLabel">${['NBM', 'NIP', 'NUPTK'].map(x => `<button type="button" class="${W.label_nomor_kepsek === x ? 'aktif' : ''}" data-lbl="${x}">${x}<\x2fbutton>`).join('')}<\x2fdiv><\x2fdiv>${fld('nomor_kepsek', 'Nomor induk kepsek')}<\x2fdiv>
-      <div class="f"><span class="lbl">Logo resmi sekolah<\x2fspan><div class="dropzone"><span id="pgLogo" class="ib" style="width:56px;height:56px;background:var(--sidebar);color:var(--lime)">${ic('image')}<\x2fspan><div class="grow"><b class="sm">${W.file_logo ? 'Logo tersimpan' : 'Belum ada logo'}<\x2fb><div class="xs muted">PNG\x2fJPG transparan maks. 1 MB<\x2fdiv><\x2fdiv><button class="btn btn-sm btn-out" data-aksi="unggahSet" data-j="logo">${W.file_logo ? 'Ganti' : 'Unggah'}<\x2fbutton><\x2fdiv><\x2fdiv>
+      <div class="f"><span class="lbl">Logo resmi sekolah<\x2fspan><div class="dropzone"><span id="pgLogo" class="ib" style="width:56px;height:56px;background:var(--grad-utama);color:#fff">${ic('image')}<\x2fspan><div class="grow"><b class="sm">${W.file_logo ? 'Logo tersimpan' : 'Belum ada logo'}<\x2fb><div class="xs muted">PNG\x2fJPG transparan maks. 1 MB<\x2fdiv><\x2fdiv><button class="btn btn-sm btn-out" data-aksi="unggahSet" data-j="logo">${W.file_logo ? 'Ganti' : 'Unggah'}<\x2fbutton><\x2fdiv><\x2fdiv>
       <div class="f"><span class="lbl">Tanda tangan digital kepala sekolah<\x2fspan><div class="dropzone"><span id="pgTtd" class="ib" style="width:56px;height:56px;background:var(--card)">${ic('pen')}<\x2fspan><div class="grow"><b class="sm">${W.file_ttd_kepsek ? 'Terverifikasi PNG transparan' : 'Belum diunggah'}<\x2fb><div class="xs muted">PNG latar transparan maks. 500 KB<\x2fdiv><\x2fdiv><button class="btn btn-sm btn-out" data-aksi="unggahSet" data-j="ttd_kepsek">${W.file_ttd_kepsek ? 'Unggah baru' : 'Unggah'}<\x2fbutton><\x2fdiv><\x2fdiv><\x2fdiv><\x2fdiv>
     <div class="card"><div class="card-h"><div class="row" style="flex-wrap:nowrap"><div class="ib t-lime">${ic('calendar-week')}<\x2fdiv><div><h3>Periode & ketentuan cetak<\x2fh3><p>PRD US-05 \u00b7 parameter Kurikulum Merdeka<\x2fp><\x2fdiv><\x2fdiv><\x2fdiv><div class="fg">
       <div class="f"><label for="pg_ta">Tahun ajaran aktif<\x2flabel><select class="in" id="pg_ta" data-set="tahun_ajaran_aktif">${opsi(ta, W.tahun_ajaran_aktif)}<\x2fselect><span class="help">Mengganti tahun ajaran tidak menghapus riwayat nilai dan arsip rapor sebelumnya.<\x2fspan><\x2fdiv>
@@ -3499,7 +3499,7 @@ async function hLog(el) {
 }
 function detailLog(r) {
   drawer({ judul: 'Detail log terpilih', sub: r.waktu, isi: `<div class="g c2" style="gap:12px">${[['Modul \x2f aksi', r.aksi], ['Kategori', KAT_LOG[r.kategori][0]], ['Pelaksana', r.nama], ['Peran', r.peran || 'Tamu'], ['Entitas', r.entitas], ['ID data', r.id_data || '\u2013']].map(x => `<div class="tile soft"><div class="xs muted">${x[0]}<\x2fdiv><b class="sm">${h(x[1])}<\x2fb><\x2fdiv>`).join('')}<\x2fdiv>
-    <div class="lbl mt3 mb2">Rincian perubahan<\x2fdiv><pre class="mono" style="white-space:pre-wrap;background:var(--sidebar);color:#E9F8BE;border-radius:14px;padding:16px;margin:0">${h(JSON.stringify(r, null, 2))}<\x2fpre>`,
+    <div class="lbl mt3 mb2">Rincian perubahan<\x2fdiv><pre class="mono" style="white-space:pre-wrap;background:var(--sidebar);color:#CFE3FF;border-radius:14px;padding:16px;margin:0">${h(JSON.stringify(r, null, 2))}<\x2fpre>`,
     kaki: `<button class="btn btn-out btn-block" data-aksi="logSalin">${ic('copy')} Salin JSON<\x2fbutton>` });
   S.ui.logPilih = r;
 }
@@ -3564,7 +3564,8 @@ async function hPts(el, p) {
     id, d, versi: d.versi, tab: p.tab || S.ui.tabPts || 'input', pilihan, kotor: false, kotorNilai: false, ak: null,
     baris: d.baris.map(b => {
       const o = { id_siswa: b.id_siswa, no: b.no, nisn: b.nisn, nama: b.nama, sakit: b.sakit, izin: b.izin, alpa: b.alpa, catatan: b.catatan,
-        nilaiIsi: semuaMapel.filter(m => b.nilai[m.id_mapel] !== undefined && b.nilai[m.id_mapel] !== '').length, nilaiTotal: semuaMapel.length };
+        lewati: b.lewati || [], nilaiIsi: semuaMapel.filter(m => (b.lewati || []).indexOf(m.id_mapel) < 0 && b.nilai[m.id_mapel] !== undefined && b.nilai[m.id_mapel] !== '').length,
+        nilaiTotal: semuaMapel.filter(m => (b.lewati || []).indexOf(m.id_mapel) < 0).length };
       d.mapel.forEach(m => { const cp = b.cp && Array.isArray(b.cp[m.id_mapel]) ? b.cp[m.id_mapel] : []; o['m_' + m.id_mapel] = b.nilai[m.id_mapel] === undefined ? '' : String(b.nilai[m.id_mapel]); o['t_' + m.id_mapel] = String(cp[0] || ''); o['r_' + m.id_mapel] = String(cp[1] || ''); });
       return o;
     })
@@ -3702,7 +3703,7 @@ function ptsNilaiTersimpan() {
       dasar.cp = dasar.cp || {};
       if (!t && !r) delete dasar.cp[m.id_mapel]; else dasar.cp[m.id_mapel] = [t, r];
     });
-    if (dasar) b.nilaiIsi = d.mapel.concat(d.mapelAik || []).filter(m => dasar.nilai[m.id_mapel] !== undefined && dasar.nilai[m.id_mapel] !== '').length;
+    if (dasar) b.nilaiIsi = d.mapel.concat(d.mapelAik || []).filter(m => (b.lewati || []).indexOf(m.id_mapel) < 0 && dasar.nilai[m.id_mapel] !== undefined && dasar.nilai[m.id_mapel] !== '').length;
   });
   T.kotorNilai = false;
 }
@@ -4875,8 +4876,8 @@ function renderTampilan(el) {
       ${fld('judul', 'Judul besar', 'maxlength="140"')}${area('deskripsi', 'Deskripsi', 400)}
       <div class="f"><span class="lbl">Label fitur (maks. 4 \u2014 kosongkan semua untuk menyembunyikan)<\x2fspan><div class="g c2" style="gap:8px">${[0, 1, 2, 3].map(i => `<input class="in" data-lfitur="${i}" maxlength="40" value="${h((W.fitur || [])[i] || '')}" placeholder="Fitur ${i + 1}" aria-label="Label fitur ${i + 1}">`).join('')}<\x2fdiv><\x2fdiv>
       <div class="g c2" style="gap:10px">${tgl('kartu', 'Kartu ringkasan', 'Hiasan "Capaian Pembelajaran" di panel kiri', W.kartu)}${tgl('logo', 'Logo sekolah', S.set.file_logo ? 'Diambil dari logo di Pengaturan' : 'Belum ada logo \u2014 unggah di Pengaturan', W.logo)}<\x2fdiv>
-      <div class="f"><span class="lbl">Latar panel<\x2fspan>${seg('lgLatar', W.latar, [['gelap', 'Gelap bawaan', 'moon-stars'], ['gambar', 'Gambar sendiri', 'image']])}<\x2fdiv>
-      ${W.latar === 'gambar' ? `<div class="tile row" style="flex-wrap:wrap;gap:16px"><div style="width:200px;height:112px;border:1.5px dashed var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center;background:#1F1E2E;flex:none">${bgUrl ? `<img src="${bgUrl}" alt="Gambar latar login" style="width:100%;height:100%;object-fit:cover">` : `<span class="xs" style="color:#C9C8D8">${bgId ? 'Memuat\u2026' : 'Belum ada gambar'}<\x2fspan>`}<\x2fdiv>
+      <div class="f"><span class="lbl">Latar panel<\x2fspan>${seg('lgLatar', W.latar, [['gelap', 'Biru bawaan', 'palette'], ['gambar', 'Gambar sendiri', 'image']])}<\x2fdiv>
+      ${W.latar === 'gambar' ? `<div class="tile row" style="flex-wrap:wrap;gap:16px"><div style="width:200px;height:112px;border:1.5px dashed var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--grad-hero);flex:none">${bgUrl ? `<img src="${bgUrl}" alt="Gambar latar login" style="width:100%;height:100%;object-fit:cover">` : `<span class="xs" style="color:var(--on-dark-muted)">${bgId ? 'Memuat\u2026' : 'Belum ada gambar'}<\x2fspan>`}<\x2fdiv>
         <div class="grow" style="min-width:200px"><b class="sm">Gambar latar<\x2fb><div class="xs muted">Foto gedung atau kegiatan sekolah, lanskap \u00b11920 \u00d7 1080 px (JPG\x2fPNG). Otomatis diperkecil sebelum diunggah.<\x2fdiv>
           <div class="row mt1"><button class="btn btn-sm btn-out" data-aksi="lgUnggah">${ic('upload')} ${bgId ? 'Ganti' : 'Unggah'}<\x2fbutton>${bgId ? `<button class="btn btn-sm btn-ghost c-err" data-aksi="lgHapusLatar">${ic('trash')} Hapus<\x2fbutton>` : ''}<\x2fdiv>
           <div class="f mt2"><div class="row between"><span class="lbl">Gelapkan gambar<\x2fspan><span class="mono xs" id="lgGelapLbl">${W.gelap}%<\x2fspan><\x2fdiv><input type="range" class="rng" min="0" max="90" step="5" data-lcfg="gelap" data-num value="${W.gelap}" aria-label="Tingkat gelap gambar latar"><span class="help">Semakin gelap, teks putih semakin mudah dibaca.<\x2fspan><\x2fdiv><\x2fdiv><\x2fdiv>` : ''}
@@ -4949,7 +4950,7 @@ Object.assign(AKSI, {
     inp.click();
   },
   async lgHapusLatar() {
-    if (!(await konfirmasi({ judul: 'Hapus gambar latar?', bahaya: true, ya: 'Hapus', pesan: 'Halaman login kembali memakai latar gelap bawaan.' }))) return;
+    if (!(await konfirmasi({ judul: 'Hapus gambar latar?', bahaya: true, ya: 'Hapus', pesan: 'Halaman login kembali memakai latar biru bawaan.' }))) return;
     try { S.set = await Api.ambil('simpanData', 'hapusBerkas', { jenis: 'login_bg' }); S.ui.lw.W.latar = 'gelap'; renderTampilan(); toast('Gambar latar dihapus \u2014 simpan untuk menerapkan.', 'info'); } catch (e) { galat(e); }
   },
   async lgSimpan(t) {
