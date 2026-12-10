@@ -51,6 +51,12 @@
 html,body{margin:0;padding:0}
 body{font-family:var(--font);font-size:14px;line-height:1.45;background-color:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* iPhone/iPad (Safari & semua browser iOS): kolom isian di bawah 16px membuat halaman membesar saat disentuh dan tidak
+   mengecil lagi. Aturan ini hanya berlaku di iOS (-webkit-touch-callout hanya dikenal iOS); Android & komputer tidak berubah. */
+select{max-width:100%;min-width:0}
+.card-h>*{min-width:0}
+@supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}}
 a{color:var(--violet);text-decoration:none}a:hover{text-decoration:underline}
 h1,h2,h3,h4{margin:0;line-height:1.2}
 img{max-width:100%}
@@ -476,7 +482,9 @@ kbd{font-family:var(--mono);font-size:11.5px;background:var(--card);border:1px s
   .dockbar{margin:18px -14px -48px;padding:12px 14px}
   .savebar{border-radius:var(--r-lg)}
   .btn,.icon-btn{min-height:44px}
+  .toasts{left:12px;right:12px;bottom:12px;align-items:stretch}.toast{max-width:none;min-width:0}
+  .chips .pill{max-width:100%;height:auto;min-height:26px;padding-top:4px;padding-bottom:4px;white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-:root{--erapor-versi:"2.7.4"}
+:root{--erapor-versi:"2.7.5"}

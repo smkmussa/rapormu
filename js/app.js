@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.4';
+const VERSI_KLIEN = '2.7.5';
 
 
 
