@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.3';
+const VERSI_KLIEN = '2.7.4';
 
 
 
@@ -15,6 +15,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const h = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, cls = '') => `<i class="bi bi-${n}${cls ? ' ' + cls : ''}" aria-hidden="true"><\x2fi>`;
+const LOGO_APP = '<svg class="logo-app" viewBox="0 0 256 256" aria-hidden="true"><use href="#lgMatahari" width="256" height="256"><\x2fuse><\x2fsvg>';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -527,7 +528,7 @@ function terapkanLogin(root, c, aset = {}) {
     if (pakai) hero.dataset.gambar = '1'; else delete hero.dataset.gambar;
   }
   const lg = q('logo');
-  if (lg) { const ada = c.logo && aset.logo; lg.innerHTML = ada ? `<img src="${aset.logo}" alt="" style="width:100%;height:100%;object-fit:contain">` : ic('mortarboard'); lg.style.background = ada ? '#fff' : ''; lg.style.padding = ada ? '3px' : ''; }
+  if (lg) { const ada = c.logo && aset.logo; lg.innerHTML = ada ? `<img src="${aset.logo}" alt="" style="width:100%;height:100%;object-fit:contain">` : LOGO_APP; lg.style.background = ada ? '#fff' : ''; lg.style.padding = ada ? '3px' : ''; }
   const pg = q('pengumuman'), p = c.pengumuman || {};
   if (pg) {
     pg.hidden = !(p.aktif && p.teks);
