@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.6';
+const VERSI_KLIEN = '2.7.7';
 
 
 
@@ -15,6 +15,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const h = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, cls = '') => `<i class="bi bi-${n}${cls ? ' ' + cls : ''}" aria-hidden="true"><\x2fi>`;
+const ROMAWI_TINGKAT = { X: '10', XI: '11', XII: '12' }, TINGKAT = ['10', '11', '12'];
+const tingkatAngka = t => { const s = String(t ?? '').trim().toUpperCase().replace(/^KELAS\s+/, ''); return ROMAWI_TINGKAT[s] || s; };
+const tingkatAkhir = t => tingkatAngka(t) === '12';
+const namaKelasAngka = n => String(n ?? '').replace(/^(\s*)(XII|XI|X)(?=[\s.\-]|$)/, (x, sp, r) => sp + ROMAWI_TINGKAT[r]);
 const LOGO_APP = '<svg class="logo-app" viewBox="0 0 256 256" aria-hidden="true"><use href="#lgMatahari" width="256" height="256"><\x2fuse><\x2fsvg>';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -44,7 +48,7 @@ const fmt = {
 };
 
 function singkat(nama) {
-  const m = /^(XII|XI|X)\s+(.+?)\s*(\d+)?$/.exec(String(nama || '').trim());
+  const m = /^(XII|XI|X|12|11|10)\s+(.+?)\s*(\d+)?$/.exec(String(nama || '').trim());
   if (!m) return nama || '';
   const ini = m[2].split(/\s+/).filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('');
   return [m[1], ini.length >= 2 ? ini : m[2], m[3]].filter(Boolean).join(' ');
@@ -145,7 +149,7 @@ const Sesi = {
 };
 function terapkanBoot(d) {
   S.me = d.me; S.set = d.set || {}; S.ta = d.ta; S.sem = d.sem; S.kunci = !!d.kunci;
-  S.kelas = (d.kelas || []).sort((a, b) => ({ X: 1, XI: 2, XII: 3 }[a.tingkat] || 9) - ({ X: 1, XI: 2, XII: 3 }[b.tingkat] || 9) || a.nama_kelas.localeCompare(b.nama_kelas, 'id', { numeric: true }));
+  S.kelas = (d.kelas || []).sort((a, b) => (Number(tingkatAngka(a.tingkat)) || 99) - (Number(tingkatAngka(b.tingkat)) || 99) || a.nama_kelas.localeCompare(b.nama_kelas, 'id', { numeric: true }));
   S.mapel = d.mapel || []; S.pengajaran = d.pengajaran || []; S.siswa = unpack(d.siswa);
   S.guru = d.guru || []; S.ekskul = d.ekskul || []; S.waliKelas = d.waliKelas || []; S.ajar = d.ajar || []; S.daftarTa = d.daftarTa || [S.ta];
   S.cetak = d.cetak || null; S.cetakAwal = d.cetakAwal || null;
@@ -845,7 +849,7 @@ function dashAdmin(el, d) {
     <\x2fdiv>
     <div class="card"><div class="card-h"><div><h3>Rata-rata Nilai per Kelas<\x2fh3><p>Batang cyan = rata-rata tertinggi \u00b7 garis putus = batas ketuntasan ${fmt.n(S.set.batas_ketuntasan || 75)}<\x2fp><\x2fdiv>
       <div class="row"><select class="in sm" style="width:auto" data-frata="mapel" aria-label="Filter mapel">${opsi(d.mapelOpsi.map(m => [m.id, m.nama]), f.mapel, 'Semua mapel')}<\x2fselect>
-      <select class="in sm" style="width:auto" data-frata="tingkat" aria-label="Filter tingkat">${opsi(['X', 'XI', 'XII'].map(t => [t, 'Tingkat ' + t]), f.tingkat, 'Semua tingkat')}<\x2fselect>
+      <select class="in sm" style="width:auto" data-frata="tingkat" aria-label="Filter tingkat">${opsi(TINGKAT.map(t => [t, 'Tingkat ' + t]), f.tingkat, 'Semua tingkat')}<\x2fselect>
       <select class="in sm" style="width:auto" data-frata="jurusan" aria-label="Filter jurusan">${opsi(jurusan, f.jurusan, 'Semua jurusan')}<\x2fselect><\x2fdiv><\x2fdiv>
       <div class="chart-box"><canvas id="chRata" aria-label="Grafik rata-rata nilai per kelas" role="img"><\x2fcanvas><\x2fdiv><\x2fdiv>
     <div class="g c2">
@@ -1497,7 +1501,7 @@ function renderWali(el) {
     judul: `${S.me.isSA ? 'Data Wali Kelas' : 'Kelas Saya'}: ${h(k.nama_kelas)}`,
     chips: `<span class="pill p-lav">${ic('people')} ${d.baris.length} siswa<\x2fspan>${S.set.tenggat_pengisian ? `<span class="pill p-butter">${ic('alarm')} Tenggat ${fmt.tgl(S.set.tenggat_pengisian, true)}<\x2fspan>` : ''}<span class="pill p-mint"><span class="dot"><\x2fspan> Wali: ${h(d.wali)}<\x2fspan>${W.ro ? `<span class="pill p-peach">${ic('lock-fill')} Hanya lihat<\x2fspan>` : ''}`,
     aksi: `${W.pilihan.length > 1 ? `<select class="in" style="width:auto" id="wKelas" aria-label="Pilih kelas">${opsi(W.pilihan.map(x => [x.id_kelas, x.nama_kelas]), W.id)}<\x2fselect>` : ''}
-      <div class="tabs" role="tablist">${[['absensi', 'calendar-check', 'Absensi & Catatan'], ['aktivitas', 'trophy', 'Ekskul & Kokurikuler']].concat(d.genap ? [['kenaikan', 'arrow-up-circle', k.tingkat === 'XII' ? 'Kelulusan' : 'Kenaikan Kelas']] : []).map(t => `<button role="tab" class="${W.tab === t[0] ? 'aktif' : ''}" data-aksi="tabWali" data-t="${t[0]}">${ic(t[1])} ${t[2]}<\x2fbutton>`).join('')}<\x2fdiv>`
+      <div class="tabs" role="tablist">${[['absensi', 'calendar-check', 'Absensi & Catatan'], ['aktivitas', 'trophy', 'Ekskul & Kokurikuler']].concat(d.genap ? [['kenaikan', 'arrow-up-circle', tingkatAkhir(k.tingkat) ? 'Kelulusan' : 'Kenaikan Kelas']] : []).map(t => `<button role="tab" class="${W.tab === t[0] ? 'aktif' : ''}" data-aksi="tabWali" data-t="${t[0]}">${ic(t[1])} ${t[2]}<\x2fbutton>`).join('')}<\x2fdiv>`
   }) + '<div id="waliIsi"><\x2fdiv>';
   const sel = $('#wKelas', el); if (sel) sel.addEventListener('change', () => buka('kelasku', { id_kelas: sel.value, tab: W.tab }));
   const isi = $('#waliIsi', el);
@@ -1506,7 +1510,7 @@ function renderWali(el) {
   if (W.tab === 'absensi') renderAbsensi(); else if (W.tab === 'kenaikan') renderKenaikan(); else renderAktivitas();
 }
 function renderAbsensi() {
-  const W = S.ui.W, d = W.data, xii = d.kelas.tingkat === 'XII';
+  const W = S.ui.W, d = W.data, xii = tingkatAkhir(d.kelas.tingkat);
   $('#waliIsi').innerHTML = `<div class="card mb3"><div class="row between" style="align-items:stretch">
       <div class="al al-info grow" style="max-width:640px">${ic('lightbulb')}<div><b>Perhatian:<\x2fb> catatan wali kelas di sini <b>dicetak pada rapor akhir<\x2fb> (kotak Catatan Wali Kelas), jadi gunakan bahasa yang pantas dibaca siswa dan orang tua. Catatan untuk rapor tengah semester diisi terpisah di menu Rapor Tengah Semester. Absensi dicetak sebagai Sakit, Izin, dan Tanpa Keterangan.<\x2fdiv><\x2fdiv>
       <div class="row"><button class="btn btn-out" data-aksi="absTemplat">${ic('download')} Unduh templat CSV<\x2fbutton>${W.ro ? '' : `<button class="btn btn-dark" data-aksi="absSimpan">${ic('floppy')} Simpan absensi & catatan<\x2fbutton>`}<\x2fdiv><\x2fdiv><\x2fdiv>
@@ -1567,10 +1571,10 @@ Object.assign(AKSI, {
 });
 
 
-const naikKe = t => ({ X: 'XI', XI: 'XII' }[t] || '\u2014');
-const pilihanKep = k => (k.tingkat === 'XII' ? [['Lulus', 'Lulus', 'p-mint'], ['Tidak Lulus', 'Tidak lulus', 'p-peach']] : [['Naik Kelas', `Naik ke kelas ${naikKe(k.tingkat)}`, 'p-mint'], ['Tinggal Kelas', `Tinggal di kelas ${k.tingkat}`, 'p-peach']]);
+const naikKe = t => ({ 10: '11', 11: '12' }[tingkatAngka(t)] || '\u2014');
+const pilihanKep = k => (tingkatAkhir(k.tingkat) ? [['Lulus', 'Lulus', 'p-mint'], ['Tidak Lulus', 'Tidak lulus', 'p-peach']] : [['Naik Kelas', `Naik ke kelas ${naikKe(k.tingkat)}`, 'p-mint'], ['Tinggal Kelas', `Tinggal di kelas ${k.tingkat}`, 'p-peach']]);
 function renderKenaikan() {
-  const W = S.ui.W, d = W.data, xii = d.kelas.tingkat === 'XII', pil = pilihanKep(d.kelas);
+  const W = S.ui.W, d = W.data, xii = tingkatAkhir(d.kelas.tingkat), pil = pilihanKep(d.kelas);
   const hit = v => W.baris.filter(b => (b.keputusan || '') === v).length;
   $('#waliIsi').innerHTML = `<div class="card mb3"><div class="row between" style="align-items:stretch">
       <div class="al al-info grow" style="max-width:760px">${ic('info-circle')}<div>Keputusan ${xii ? 'kelulusan' : 'kenaikan kelas'} dicetak sebagai <b>keterangan di rapor akhir semester genap<\x2fb> \u2014 tidak di rapor tengah semester maupun halaman AIK. Tetapkan sesuai hasil rapat pleno dewan guru; rapor siswa yang belum ditetapkan diberi tanda DRAF.<\x2fdiv><\x2fdiv>
@@ -1737,7 +1741,7 @@ Object.assign(AKSI, {
 
 
 
-const faseKelas = k => (k && k.tingkat === 'X' ? 'E' : 'F');
+const faseKelas = k => (k && tingkatAngka(k.tingkat) === '10' ? 'E' : 'F');
 async function ambilPdf(fn, args, saatAntre, tambahan) {
   const tiket = uid();
   for (let i = 0; i < 90; i++) {
@@ -2310,7 +2314,7 @@ function dpkRombel(W) {
   W.berkas.data.forEach(d => { const r = W.berkas.kol.rombel === undefined ? '' : dpkTeks(d.x[W.berkas.kol.rombel]); if (r) n[r] = (n[r] || 0) + 1; });
   return Object.keys(n).sort((a, b) => a.localeCompare(b, 'id', { numeric: true })).map(r => ({ rombel: r, n: n[r] }));
 }
-const dpkCocokKelas = r => { const n = normM(r), k = (S.kelas || []).find(x => normM(x.nama_kelas) === n || normM(singkat(x.nama_kelas)) === n); return k ? k.id_kelas : ''; };
+const dpkCocokKelas = r => { const n = normM(namaKelasAngka(r)), k = (S.kelas || []).find(x => normM(x.nama_kelas) === n || normM(singkat(x.nama_kelas)) === n); return k ? k.id_kelas : ''; };
 const wzOpsiServer = W => ({ perbarui: W.opsi.perbarui, kosongTimpa: W.opsi.kosongTimpa, urutAbjad: W.opsi.urutAbjad, bidang: W.opsi.bidang, identitas: W.opsi.identitas,
   kelas: Object.fromEntries(Object.entries(W.opsi.kelas).filter(x => x[1])), namaBerkas: W.berkas.nama });
 
@@ -2593,7 +2597,7 @@ function hSiswa(el) {
   `<div class="card mb3"><div class="row between mb2"><div class="row"><span class="sm muted">Statistik:<\x2fspan><span class="pill p-lav">${ic('people')} Total ${fmt.n(S.siswa.length)}<\x2fspan><span class="pill p-mint">Laki-laki ${nL}<\x2fspan><span class="pill p-pink">Perempuan ${S.siswa.length - nL}<\x2fspan><\x2fdiv>
       <div class="row"><button class="btn btn-sm btn-ghost" data-aksi="siswaTemplat">${ic('download')} Unduh templat<\x2fbutton><button class="btn btn-sm btn-ghost" data-aksi="siswaRoster">${ic('printer')} Cetak roster<\x2fbutton><\x2fdiv><\x2fdiv>
     <div class="row"><div class="in-ic grow" style="min-width:220px"><i class="bi bi-search"><\x2fi><input class="in" id="sCari" placeholder="Cari berdasarkan nama, NISN, atau NIS\u2026" value="${h(f.q)}"><\x2fdiv>
-      <select class="in" style="width:auto" data-fs="tingkat">${opsi(['X', 'XI', 'XII'].map(t => [t, 'Tingkat ' + t]), f.tingkat, 'Semua tingkat')}<\x2fselect>
+      <select class="in" style="width:auto" data-fs="tingkat">${opsi(TINGKAT.map(t => [t, 'Tingkat ' + t]), f.tingkat, 'Semua tingkat')}<\x2fselect>
       <select class="in" style="width:auto" data-fs="jurusan">${opsi(jurusanList(), f.jurusan, 'Semua konsentrasi')}<\x2fselect>
       <select class="in" style="width:auto" data-fs="kelas">${opsi([['-', 'Belum berkelas']].concat(S.kelas.map(k => [k.id_kelas, k.nama_kelas])), f.kelas, 'Semua kelas')}<\x2fselect>
       <select class="in" style="width:auto" data-fs="status">${opsi(['Aktif', 'Lulus', 'Pindah', 'Keluar'], f.status, 'Semua status')}<\x2fselect><\x2fdiv><\x2fdiv>
@@ -2803,7 +2807,7 @@ const anggotaDari = id => S.siswa.filter(s => s.id_kelas === id).sort((a, b) => 
 
 const normNamaOrang = s => String(s || '').toLowerCase().split(',')[0].replace(/\b(drs?|dra|hj?|ir|prof)\.?\s+/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const normKelasNama = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-const tebakTingkat = s => { const m = /^\s*(XII|XI|X|12|11|10)\b/i.exec(String(s || '')); return m ? ({ 10: 'X', 11: 'XI', 12: 'XII' }[m[1]] || m[1].toUpperCase()) : ''; };
+const tebakTingkat = s => { const m = /^\s*(XII|XI|X|12|11|10)\b/i.exec(String(s || '')); return m ? tingkatAngka(m[1]) : ''; };
 function tebakKonsentrasi(nama) {
   const isi = String(nama || '').replace(/^\s*(XII|XI|X|12|11|10)\s+/i, '').replace(/\s+\d+\s*$/, '').trim();
   return jurusanList().find(j => singkat('X ' + j + ' 1') === 'X ' + isi + ' 1' || j.toLowerCase() === isi.toLowerCase()) || isi;
@@ -2828,7 +2832,7 @@ async function wizardWali(modeAwal) {
   const W = { mode: modeAwal || (S.kelas.length ? 'atur' : 'tempel'), draf: Object.assign({}, asal), baru: [], f: { tingkat: '', kosong: false }, teks: '', hasil: null };
   const m = modal({ judul: 'Wizard penetapan wali kelas', sub: `TA ${h(S.ta)} &middot; satu orang maksimal wali satu kelas`, ikon: 'person-check', tone: 'lime', ukuran: 'xl', tutupLuar: false });
   const namaAkun = id => (akun.find(a => a.id_pengguna === id) || {}).nama_lengkap || namaGuru(id);
-  const baris = () => S.kelas.slice().sort((x, y) => ({ X: 1, XI: 2, XII: 3 }[x.tingkat] || 9) - ({ X: 1, XI: 2, XII: 3 }[y.tingkat] || 9) || String(x.nama_kelas).localeCompare(String(y.nama_kelas))).map(k => ({ id: k.id_kelas, nama: k.nama_kelas, tingkat: k.tingkat, kons: k.konsentrasi_keahlian, wali: W.draf[k.id_kelas] || '', ubah: (W.draf[k.id_kelas] || '') !== asal[k.id_kelas] }))
+  const baris = () => S.kelas.slice().sort((x, y) => (Number(tingkatAngka(x.tingkat)) || 99) - (Number(tingkatAngka(y.tingkat)) || 99) || String(x.nama_kelas).localeCompare(String(y.nama_kelas))).map(k => ({ id: k.id_kelas, nama: k.nama_kelas, tingkat: k.tingkat, kons: k.konsentrasi_keahlian, wali: W.draf[k.id_kelas] || '', ubah: (W.draf[k.id_kelas] || '') !== asal[k.id_kelas] }))
     .concat(W.baru.map((b, i) => ({ id: 'baru:' + i, idx: i, nama: b.nama_kelas, tingkat: b.tingkat, kons: b.konsentrasi_keahlian, wali: b.id_wali_kelas || '', baru: true })));
   const perWali = () => { const c = {}; baris().forEach(r => { if (r.wali) (c[r.wali] = c[r.wali] || []).push(r.nama); }); return c; };
   const segMode = () => `<div class="seg mb3">${[['atur', 'Atur per kelas', 'list-check'], ['tempel', 'Tempel dari Excel', 'clipboard']].map(x => `<button type="button" class="${W.mode === x[0] ? 'aktif' : ''}" data-wm-mode="${x[0]}">${ic(x[2])} ${x[1]}<\x2fbutton>`).join('')}<\x2fdiv>`;
@@ -2840,7 +2844,7 @@ async function wizardWali(modeAwal) {
     const opsiWali = r => '<option value="">\u2014 belum ada wali \u2014<\x2foption>' + akun.map(a => { const lain = (c[a.id_pengguna] || []).filter(n => n !== r.nama); return `<option value="${a.id_pengguna}" ${a.id_pengguna === r.wali ? 'selected' : ''}>${h(a.nama_lengkap)}${a.peran === 'SUPER_ADMIN' ? ' (Super Admin)' : ''}${lain.length ? ' \u00b7 wali ' + h(singkat(lain[0])) : ''}<\x2foption>`; }).join('');
     m.isi(segMode() + `<div class="row mb2" style="gap:8px"><span class="pill p-lav">${rows.length} kelas<\x2fspan><span class="pill p-mint">${berwali} berwali<\x2fspan><span class="pill ${rows.length - berwali ? 'p-peach' : 'p-gray'}">${rows.length - berwali} belum ada wali<\x2fspan>${nUbah ? `<span class="pill p-butter">${nUbah} perubahan<\x2fspan>` : ''}<\x2fdiv>
       ${tanpaKelas.length ? `<div class="al al-info mb2">${ic('people')}<div class="sm"><b>${tanpaKelas.length} akun belum menjadi wali:<\x2fb> ${tanpaKelas.slice(0, 10).map(a => h(a.nama_lengkap)).join(', ')}${tanpaKelas.length > 10 ? ', \u2026' : ''}<\x2fdiv><\x2fdiv>` : ''}
-      <div class="row mb2"><div class="seg">${[['', 'Semua'], ['X', 'X'], ['XI', 'XI'], ['XII', 'XII']].map(x => `<button type="button" class="${W.f.tingkat === x[0] ? 'aktif' : ''}" data-wm-tk="${x[0]}">${x[1] === 'Semua' ? 'Semua tingkat' : 'Tingkat ' + x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
+      <div class="row mb2"><div class="seg">${[['', 'Semua']].concat(TINGKAT.map(t => [t, t])).map(x => `<button type="button" class="${W.f.tingkat === x[0] ? 'aktif' : ''}" data-wm-tk="${x[0]}">${x[1] === 'Semua' ? 'Semua tingkat' : 'Tingkat ' + x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
         <label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-wm-kosong ${W.f.kosong ? 'checked' : ''}><span class="sm">Hanya kelas tanpa wali<\x2fspan><\x2flabel><\x2fdiv>
       ${rows.length ? `<div class="tw" style="max-height:50vh"><table class="tbl dense"><thead><tr><th>Kelas<\x2fth><th>Konsentrasi<\x2fth><th style="min-width:280px">Wali kelas<\x2fth><th>Status<\x2fth><\x2ftr><\x2fthead><tbody>
         ${tampil.map(r => `<tr${bentrok.has(r.wali) ? ' style="background:var(--danger-soft)"' : ''}><td><b>${h(singkat(r.nama))}<\x2fb><div class="xs muted">${h(r.nama)}<\x2fdiv><\x2ftd><td class="sm">${h(r.kons || '-')}<\x2ftd>
@@ -2854,7 +2858,7 @@ async function wizardWali(modeAwal) {
     const ok = W.hasil ? W.hasil.filter(r => !r.galat).length : 0;
     m.isi(segMode() + `<div class="al al-info mb2">${ic('info-circle')}<div class="sm">Tempel dari Excel \x2f Google Sheets dengan urutan kolom <b>Kelas<\x2fb> \u00b7 <b>Wali kelas<\x2fb> (nama, username, atau NIP) \u00b7 <i>Tingkat<\x2fi> \u00b7 <i>Konsentrasi keahlian<\x2fi>. Dua kolom terakhir hanya untuk <b>kelas baru<\x2fb> dan boleh kosong (ditebak dari nama kelas). Kosongkan kolom wali untuk melepas wali.<\x2fdiv><\x2fdiv>
       <div class="row between mb1"><label class="lbl" for="wmTeks">Tempelan<\x2flabel><button type="button" class="btn btn-sm btn-ghost" data-wm-templat>${ic('download')} Unduh templat<\x2fbutton><\x2fdiv>
-      <textarea class="in mono" id="wmTeks" rows="6" placeholder="X TKR 1&#9;Ahmad Fauzi, S.Pd&#10;XI TKJ 1&#9;siti.wahyuni&#10;XII Akuntansi 1&#9;198903152014032001&#9;XII&#9;Akuntansi">${h(W.teks)}<\x2ftextarea>
+      <textarea class="in mono" id="wmTeks" rows="6" placeholder="10 TKR 1&#9;Ahmad Fauzi, S.Pd&#10;11 TKJ 1&#9;siti.wahyuni&#10;12 Akuntansi 1&#9;198903152014032001&#9;12&#9;Akuntansi">${h(W.teks)}<\x2ftextarea>
       ${W.hasil ? `<div class="tw mt2" style="max-height:38vh"><table class="tbl dense"><thead><tr><th>Kelas<\x2fth><th>Wali kelas<\x2fth><th>Hasil<\x2fth><\x2ftr><\x2fthead><tbody>${W.hasil.map(r => `<tr>
           <td>${r.id_kelas ? `<b>${h(singkat(r.namaKelas))}<\x2fb> <span class="pill sm p-mint">ada<\x2fspan>` : `<b>${h(r.nama_kelas || '-')}<\x2fb> <span class="pill sm p-butter">baru \u00b7 ${h(r.tingkat || '?')} \u00b7 ${h(r.kons || '-')}<\x2fspan>`}<\x2ftd>
           <td class="sm">${r.id_wali ? h(namaAkun(r.id_wali)) : r.id_wali === '' ? '<span class="muted">\u2014 tanpa wali \u2014<\x2fspan>' : h(r.waliTeks)}<\x2ftd>
@@ -2873,9 +2877,9 @@ async function wizardWali(modeAwal) {
       const r = { waliTeks: wali }, k = cariKelasNama(kls);
       if (k) { r.id_kelas = k.id_kelas; r.namaKelas = k.nama_kelas; }
       else {
-        r.nama_kelas = kls.replace(/\s+/g, ' ').trim(); r.tingkat = tebakTingkat(tk) || tebakTingkat(kls); r.kons = kons || tebakKonsentrasi(kls);
+        r.nama_kelas = namaKelasAngka(kls.replace(/\s+/g, ' ').trim()); r.tingkat = tebakTingkat(tk) || tebakTingkat(kls); r.kons = kons || tebakKonsentrasi(kls);
         if (!r.nama_kelas) r.galat = 'Nama kelas kosong';
-        else if (!r.tingkat) r.galat = 'Tingkat tidak dikenali \u2014 awali nama kelas dengan X\x2fXI\x2fXII atau isi kolom Tingkat';
+        else if (!r.tingkat) r.galat = 'Tingkat tidak dikenali \u2014 awali nama kelas dengan 10\x2f11\x2f12 atau isi kolom Tingkat';
       }
       const kunci = r.id_kelas || normKelasNama(r.nama_kelas);
       if (!r.galat && dilihat[kunci]) r.galat = 'Kelas muncul lebih dari sekali';
@@ -2924,7 +2928,7 @@ async function wizardWali(modeAwal) {
     if (t.hasAttribute('data-wm-simpan')) return simpan(t);
     if (t.hasAttribute('data-wm-templat')) {
       unduhCsv(`Templat_Wali_Kelas_${String(S.ta).replace('\x2f', '-')}.csv`, [['Kelas', 'Wali kelas (nama \x2f username \x2f NIP)', 'Tingkat', 'Konsentrasi keahlian']]
-        .concat(S.kelas.map(k => [k.nama_kelas, k.id_wali_kelas ? namaAkun(k.id_wali_kelas) : '', k.tingkat, k.konsentrasi_keahlian]), S.kelas.length ? [] : [['X Teknik Kendaraan Ringan 1', '', 'X', 'Teknik Kendaraan Ringan']]));
+        .concat(S.kelas.map(k => [k.nama_kelas, k.id_wali_kelas ? namaAkun(k.id_wali_kelas) : '', k.tingkat, k.konsentrasi_keahlian]), S.kelas.length ? [] : [['10 Teknik Kendaraan Ringan 1', '', '10', 'Teknik Kendaraan Ringan']]));
     }
   });
   m.el.addEventListener('change', e => {
@@ -2942,7 +2946,7 @@ function hKelas(el) {
   el.innerHTML = ph({ crumb: ['Kelas & Anggota'], judul: 'Manajemen kelas & anggota rombel', sub: `Kelola ${S.kelas.length} rombongan belajar TA ${h(S.ta)}, penempatan siswa, dan kenaikan kelas massal.`,
     chips: `<span class="pill p-lav">${S.kelas.length} rombel aktif<\x2fspan>`,
     aksi: `<button class="btn btn-out" data-aksi="kelasTempelNisn">${ic('clipboard')} Tempel daftar NISN<\x2fbutton><button class="btn btn-out" data-aksi="kelasForm">${ic('plus-lg')} Tambah kelas<\x2fbutton><button class="btn btn-out" data-aksi="waliMassal">${ic('person-check')} Wizard wali kelas<\x2fbutton><button class="btn btn-dark" data-aksi="kenaikan">${ic('stars')} Wizard kenaikan kelas<\x2fbutton>` }) +
-  `<div class="row mb3"><div class="seg">${[['', `Semua tingkat (${S.kelas.length})`]].concat(['X', 'XI', 'XII'].map(t => [t, `Tingkat ${t} (${S.kelas.filter(k => k.tingkat === t).length})`])).map(x => `<button class="${f.tingkat === x[0] ? 'aktif' : ''}" data-aksi="kelasFilter" data-k="tingkat" data-v="${x[0]}">${x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
+  `<div class="row mb3"><div class="seg">${[['', `Semua tingkat (${S.kelas.length})`]].concat(TINGKAT.map(t => [t, `Tingkat ${t} (${S.kelas.filter(k => k.tingkat === t).length})`])).map(x => `<button class="${f.tingkat === x[0] ? 'aktif' : ''}" data-aksi="kelasFilter" data-k="tingkat" data-v="${x[0]}">${x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
     <div class="seg lime">${[['', 'Semua konsentrasi']].concat(jurusanList().map(j => [j, j])).map(x => `<button class="${f.jurusan === x[0] ? 'aktif' : ''}" data-aksi="kelasFilter" data-k="jurusan" data-v="${h(x[0])}">${h(x[1])}<\x2fbutton>`).join('')}<\x2fdiv><\x2fdiv>
   <div class="g c-12"><div class="card p0"><div class="card-h" style="padding:18px 22px 0"><h3>${ic('table')} Daftar rombongan belajar<\x2fh3><span class="xs muted">Menampilkan ${daftar.length} dari ${S.kelas.length}<\x2fspan><\x2fdiv>
     <div class="tw nb mt2"><table class="tbl"><thead><tr><th>Kelas & tingkat<\x2fth><th>Konsentrasi<\x2fth><th>Wali kelas<\x2fth><th class="num">Siswa<\x2fth><th>Status<\x2fth><th><\x2fth><\x2ftr><\x2fthead><tbody>
@@ -2968,11 +2972,11 @@ function panelKelas() {
   $$('[data-absen]', box).forEach(i => i.addEventListener('change', () => { const a = A.daftar.find(x => x.id_siswa === i.dataset.absen); a.no_absen = Math.max(1, parseInt(i.value, 10) || 1); A.kotor = true; tandaiKotor('Anggota kelas belum disimpan.'); panelKelas(); }));
 }
 function formKelas(id) {
-  const k = id ? S.idx.kelas[id] : { tingkat: 'X' };
+  const k = id ? S.idx.kelas[id] : { tingkat: '10' };
   const waliLain = new Set(S.kelas.filter(x => x.id_kelas !== id && x.id_wali_kelas).map(x => x.id_wali_kelas));
   const m = modal({ judul: id ? 'Ubah kelas' : 'Tambah kelas', sub: 'Tahun ajaran ' + h(S.ta), ikon: 'door-open', tutupLuar: false,
     isi: `<form class="fg" id="fKelas"><div class="f"><label>Nama kelas lengkap <span class="req">*<\x2fspan><\x2flabel><input class="in" name="nama_kelas" value="${h(k.nama_kelas || '')}" placeholder="X Teknik Kendaraan Ringan 1" required><span class="help">Dicetak lengkap di rapor.<\x2fspan><\x2fdiv>
-      <div class="fg c2"><div class="f"><label>Tingkat<\x2flabel><select class="in" name="tingkat">${opsi(['X', 'XI', 'XII'], k.tingkat)}<\x2fselect><\x2fdiv><div class="f"><label>Konsentrasi keahlian<\x2flabel><input class="in" name="konsentrasi_keahlian" list="dlJur" value="${h(k.konsentrasi_keahlian || '')}"><datalist id="dlJur">${jurusanList().map(j => `<option value="${h(j)}">`).join('')}<\x2fdatalist><\x2fdiv><\x2fdiv>
+      <div class="fg c2"><div class="f"><label>Tingkat<\x2flabel><select class="in" name="tingkat">${opsi(TINGKAT, tingkatAngka(k.tingkat))}<\x2fselect><\x2fdiv><div class="f"><label>Konsentrasi keahlian<\x2flabel><input class="in" name="konsentrasi_keahlian" list="dlJur" value="${h(k.konsentrasi_keahlian || '')}"><datalist id="dlJur">${jurusanList().map(j => `<option value="${h(j)}">`).join('')}<\x2fdatalist><\x2fdiv><\x2fdiv>
       <div class="f"><label>Wali kelas<\x2flabel><select class="in" name="id_wali_kelas">${opsi(S.guru.filter(g => g.aktif).map(g => [g.id, g.nama + (waliLain.has(g.id) ? ' (sudah wali kelas lain)' : '')]), k.id_wali_kelas, 'Belum ditetapkan')}<\x2fselect><span class="help">Satu guru maksimal menjadi wali satu kelas per tahun ajaran.<\x2fspan><\x2fdiv><\x2fform>`,
     kaki: `${id ? `<button class="btn btn-danger" data-hapus style="margin-right:auto">${ic('trash')} Hapus<\x2fbutton>` : ''}<button class="btn btn-out" data-tutup>Batal<\x2fbutton><button class="btn btn-lime" data-simpan>${ic('floppy')} Simpan kelas<\x2fbutton>` });
   m.$('[data-simpan]').onclick = e => proses(e.currentTarget, async () => {
@@ -2985,21 +2989,21 @@ function formKelas(id) {
 }
 function wizardKenaikan() {
   const [a, b] = S.ta.split('\x2f').map(Number), taBaru = (a + 1) + '\x2f' + (b + 1);
-  const naik = n => n.replace(/^XII\b/, '').trim() === n ? n.replace(/^XI\b/, 'XII').replace(/^X\b/, 'XI') : null;
-  const st = { langkah: 1, ta: taBaru, peta: S.kelas.map(k => ({ id_kelas_asal: k.id_kelas, nama_tujuan: k.tingkat === 'XII' ? '' : naik(k.nama_kelas), tingkat_tujuan: k.tingkat === 'X' ? 'XI' : 'XII', xii: k.tingkat === 'XII' })), tinggal: new Set(), q: '' };
+  const naik = n => { const a = namaKelasAngka(n), m = /^(\s*)(10|11|12)(?=[\s.\-]|$)/.exec(a); return !m ? a : m[2] === '12' ? null : a.replace(m[0], m[1] + (Number(m[2]) + 1)); };
+  const st = { langkah: 1, ta: taBaru, peta: S.kelas.map(k => ({ id_kelas_asal: k.id_kelas, nama_tujuan: tingkatAkhir(k.tingkat) ? '' : naik(k.nama_kelas), tingkat_tujuan: tingkatAngka(k.tingkat) === '10' ? '11' : '12', xii: tingkatAkhir(k.tingkat) })), tinggal: new Set(), q: '' };
   const m = modal({ judul: 'Wizard kenaikan kelas massal', sub: `TA ${h(S.ta)} \u2192 TA baru`, ikon: 'arrow-up-square', tone: 'lime', ukuran: 'xl', tutupLuar: false });
   const render = () => {
     const step = `<div class="steps mb3">${['Tahun ajaran tujuan', 'Pengecualian & tinggal kelas', 'Pemetaan kelas baru', 'Konfirmasi'].map((x, i) => `<div class="st ${i + 1 === st.langkah ? 'aktif' : i + 1 < st.langkah ? 'done' : ''}"><span class="n">${i + 1 < st.langkah ? ic('check2') : i + 1}<\x2fspan>${x}<\x2fdiv>`).join('')}<\x2fdiv>`;
     const aktif = S.siswa.filter(s => s.status === 'Aktif' && s.id_kelas);
     let isi = '';
     if (st.langkah === 1) isi = `<div class="fg c2"><div class="f"><label>Tahun ajaran asal<\x2flabel><input class="in" value="${h(S.ta)}" readonly><\x2fdiv><div class="f"><label>Tahun ajaran tujuan<\x2flabel><input class="in" id="wTa" value="${h(st.ta)}" placeholder="2027\x2f2028"><\x2fdiv><\x2fdiv>
-      <div class="al al-info mt3">${ic('info-circle')}<div>Proses ini menyalin anggota kelas ke tahun ajaran tujuan. Siswa tingkat XII ditandai <b>Lulus<\x2fb>. Data tahun berjalan <b>tidak dihapus<\x2fb>. Setelah selesai, ganti tahun ajaran aktif di menu Pengaturan.<\x2fdiv><\x2fdiv>`;
+      <div class="al al-info mt3">${ic('info-circle')}<div>Proses ini menyalin anggota kelas ke tahun ajaran tujuan. Siswa tingkat 12 ditandai <b>Lulus<\x2fb>. Data tahun berjalan <b>tidak dihapus<\x2fb>. Setelah selesai, ganti tahun ajaran aktif di menu Pengaturan.<\x2fdiv><\x2fdiv>`;
     if (st.langkah === 2) {
       const daftar = aktif.filter(s => !st.q || s.nama_lengkap.toLowerCase().includes(st.q.toLowerCase())).slice(0, 200);
       isi = `${st.dariKep ? `<div class="al al-info mb2">${ic('info-circle')}<div><b>${st.dariKep} siswa<\x2fb> otomatis ditandai tinggal kelas \x2f tidak lulus sesuai keputusan wali kelas di rapor semester genap. Periksa kembali sebelum memproses.<\x2fdiv><\x2fdiv>` : ''}<div class="row between mb2"><b>Tandai siswa yang tinggal kelas (berdasarkan rapat pleno)<\x2fb><span class="pill p-peach">${st.tinggal.size} siswa tinggal kelas<\x2fspan><\x2fdiv><input class="in mb2" id="wCari" placeholder="Cari nama siswa\u2026" value="${h(st.q)}">
         <div class="tw" style="max-height:48vh"><table class="tbl dense"><tbody>${daftar.map(s => `<tr><td style="width:40px"><input type="checkbox" data-tg="${s.id_siswa}" ${st.tinggal.has(s.id_siswa) ? 'checked' : ''} aria-label="Tinggal kelas ${h(s.nama_lengkap)}"><\x2ftd><td><b class="sm">${h(s.nama_lengkap)}<\x2fb><\x2ftd><td class="sm">${h(namaKelas(s.id_kelas))}<\x2ftd><td class="mono xs">${h(s.nisn)}<\x2ftd><\x2ftr>`).join('')}<\x2ftbody><\x2ftable><\x2fdiv>`;
     }
-    if (st.langkah === 3) isi = `<div class="g c3 mb3">${[['arrow-up-right', 'mint', aktif.filter(s => !st.tinggal.has(s.id_siswa) && (S.idx.kelas[s.id_kelas] || {}).tingkat !== 'XII').length, 'Naik kelas otomatis'], ['pause-circle', 'peach', st.tinggal.size, 'Tinggal kelas'], ['mortarboard', 'lav', aktif.filter(s => !st.tinggal.has(s.id_siswa) && (S.idx.kelas[s.id_kelas] || {}).tingkat === 'XII').length, 'Siswa lulus (XII)']].map(x => `<div class="tile row" style="flex-wrap:nowrap"><div class="ib t-${x[1]}">${ic(x[0])}<\x2fdiv><div><div style="font-size:24px;font-weight:800">${x[2]}<\x2fdiv><div class="sm muted">${x[3]}<\x2fdiv><\x2fdiv><\x2fdiv>`).join('')}<\x2fdiv>
+    if (st.langkah === 3) isi = `<div class="g c3 mb3">${[['arrow-up-right', 'mint', aktif.filter(s => !st.tinggal.has(s.id_siswa) && !tingkatAkhir((S.idx.kelas[s.id_kelas] || {}).tingkat)).length, 'Naik kelas otomatis'], ['pause-circle', 'peach', st.tinggal.size, 'Tinggal kelas'], ['mortarboard', 'lav', aktif.filter(s => !st.tinggal.has(s.id_siswa) && tingkatAkhir((S.idx.kelas[s.id_kelas] || {}).tingkat)).length, 'Siswa lulus (kelas 12)']].map(x => `<div class="tile row" style="flex-wrap:nowrap"><div class="ib t-${x[1]}">${ic(x[0])}<\x2fdiv><div><div style="font-size:24px;font-weight:800">${x[2]}<\x2fdiv><div class="sm muted">${x[3]}<\x2fdiv><\x2fdiv><\x2fdiv>`).join('')}<\x2fdiv>
       <div class="tw"><table class="tbl dense"><thead><tr><th>Rombel asal (${h(S.ta)})<\x2fth><th><\x2fth><th>Rombel tujuan (${h(st.ta)})<\x2fth><th>Status<\x2fth><\x2ftr><\x2fthead><tbody>${st.peta.map((p, i) => `<tr><td><b>${h(namaKelas(p.id_kelas_asal))}<\x2fb><\x2ftd><td>${ic('arrow-right', 'c-vio')}<\x2ftd><td>${p.xii ? '<span class="muted sm">\u2014 lulus \u2014<\x2fspan>' : `<input class="in sm" data-peta="${i}" value="${h(p.nama_tujuan || '')}" placeholder="Nama kelas tujuan">`}<\x2ftd><td>${p.xii ? '<span class="pill sm p-lav">Lulus<\x2fspan>' : p.nama_tujuan ? '<span class="pill sm p-mint">Siap<\x2fspan>' : '<span class="pill sm p-peach">Isi tujuan<\x2fspan>'}<\x2ftd><\x2ftr>`).join('')}<\x2ftbody><\x2ftable><\x2fdiv>`;
     if (st.langkah === 4) isi = `<div class="al al-warn">${ic('shield-exclamation')}<label style="cursor:pointer;display:flex;gap:10px"><input type="checkbox" id="wSetuju"><span><b>Konfirmasi otoritas Super Admin:<\x2fb> saya menyatakan proses kenaikan kelas telah sesuai hasil rapat pleno dewan guru ${h(S.set.nama_sekolah)} dan salinan berita acara terlampir.<\x2fspan><\x2flabel><\x2fdiv>
       <p class="sm muted">Kelas tujuan yang belum ada akan dibuat otomatis tanpa wali kelas. Atur wali kelas dan pengajaran tahun ajaran baru setelah mengganti tahun ajaran aktif.<\x2fp>`;
@@ -3165,7 +3169,7 @@ function matriks() {
   const kelas = kelasMx(), mapel = S.mapel.filter(m => m.aktif === 'Ya');
   const jml = {}; S.siswa.forEach(s => { if (s.id_kelas) jml[s.id_kelas] = (jml[s.id_kelas] || 0) + 1; });
   const terisi = kelas.reduce((a, k) => a + mapel.filter(m => aktif(k.id_kelas + '|' + m.id_mapel)).length, 0), nUbah = Object.keys(mx.ubah).length;
-  $('#mapelIsi').innerHTML = `<div class="card mb3"><div class="row between"><div class="row"><span class="xs muted b">Tingkat<\x2fspan><div class="seg">${[['', 'Semua']].concat(['X', 'XI', 'XII'].map(t => [t, 'Kelas ' + t])).map(x => `<button class="${f.tingkat === x[0] ? 'aktif' : ''}" data-aksi="mxFilter" data-k="tingkat" data-v="${x[0]}">${x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
+  $('#mapelIsi').innerHTML = `<div class="card mb3"><div class="row between"><div class="row"><span class="xs muted b">Tingkat<\x2fspan><div class="seg">${[['', 'Semua']].concat(TINGKAT.map(t => [t, 'Kelas ' + t])).map(x => `<button class="${f.tingkat === x[0] ? 'aktif' : ''}" data-aksi="mxFilter" data-k="tingkat" data-v="${x[0]}">${x[1]}<\x2fbutton>`).join('')}<\x2fdiv>
       <span class="xs muted b">Jurusan<\x2fspan><div class="seg">${[['', 'Semua']].concat(jurusanList().map(j => [j, singkat('X ' + j).replace(/^X /, '')])).map(x => `<button class="${f.jurusan === x[0] ? 'aktif' : ''}" data-aksi="mxFilter" data-k="jurusan" data-v="${h(x[0])}" title="${h(x[0])}">${h(x[1])}<\x2fbutton>`).join('')}<\x2fdiv><\x2fdiv>
     <div class="row"><button class="btn btn-sm btn-out" data-aksi="mxSalinSem">${ic('arrow-counterclockwise')} Salin dari semester lalu<\x2fbutton><button class="btn btn-sm btn-out" data-aksi="mxSalinKelas">${ic('files')} Salin susunan rombel<\x2fbutton><button class="btn btn-lime" data-aksi="mxSimpan" ${nUbah ? '' : 'disabled'}>${ic('floppy')} Simpan mapel per rombel${nUbah ? ` (${nUbah})` : ''}<\x2fbutton><\x2fdiv><\x2fdiv><\x2fdiv>
   <div class="card p0"><div class="card-h" style="padding:16px 22px 0"><h3><span class="dot" style="color:var(--c-lengkap)"><\x2fspan> Mapel per rombel (${kelas.length} kelas \u00d7 ${mapel.length} mapel)<\x2fh3><span class="xs muted">Klik sel untuk menandai mapel yang diajarkan dan tercetak di rapor kelas tersebut<\x2fspan><\x2fdiv>
@@ -4287,18 +4291,18 @@ function cocokMapel(judul, daftar, alias) {
   return skor >= 0.6 ? terbaik : '';
 }
 
-const tingkatBerkas = nama => { const nb = String(nama || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' '); return /\b(XII|12)\b/.test(nb) ? 'XII' : /\b(XI|11)\b/.test(nb) ? 'XI' : /\b(X|10)\b/.test(nb) ? 'X' : ''; };
+const tingkatBerkas = nama => { const nb = String(nama || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' '); return /\b(XII|12)\b/.test(nb) ? '12' : /\b(XI|11)\b/.test(nb) ? '11' : /\b(X|10)\b/.test(nb) ? '10' : ''; };
 const kunciKelasImpor = (namaSheet, namaBerkas) => 'K:' + tingkatBerkas(namaBerkas) + ':' + normM(namaSheet);
 function tebakKelas(namaSheet, namaBerkas, alias) {
   const N = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
   const ingat = alias && alias[kunciKelasImpor(namaSheet, namaBerkas)], kIngat = ingat && S.kelas.find(k => normM(k.nama_kelas) === ingat);
   if (kIngat) return kIngat.id_kelas;
-  const tk = tingkatBerkas(namaBerkas), sn = N(namaSheet);
+  const tk = tingkatBerkas(namaBerkas), sn = N(namaKelasAngka(namaSheet));
   let best = '', skor = 0;
   S.kelas.forEach(k => {
     if (tk && k.tingkat !== tk) return;
     const sk = N(singkat(k.nama_kelas)), nama = N(k.nama_kelas);
-    let v = [sk, sk.replace(/^(XII|XI|X) /, ''), nama, nama.replace(/^(XII|XI|X) /, '')].includes(sn) ? 100 : 0;
+    let v = [sk, sk.replace(/^(XII|XI|X|12|11|10) /, ''), nama, nama.replace(/^(XII|XI|X|12|11|10) /, '')].includes(sn) ? 100 : 0;
     if (!v) { const a = sn.split(' '), b = (sk + ' ' + nama).split(' '); v = a.filter(t => b.includes(t)).length / a.length * 80; }
     if (v > skor) { skor = v; best = k.id_kelas; }
   });
@@ -4507,7 +4511,7 @@ const KOLOM_IMPOR_MAPEL = [
   ['kons', /^(konsentrasi|konsentrasi keahlian|jurusan|program keahlian|kompetensi keahlian)$/]
 ];
 const LABEL_KOLOM_MAPEL = { kode: 'Kode', nama: 'Nama', kelompok: 'Kelompok', kkm: 'KKM', urutan: 'Urutan', no: 'No', aktif: 'Aktif', tingkat: 'Tingkat', kons: 'Konsentrasi' };
-const TINGKAT_KOLOM = { x: 'X', xi: 'XI', xii: 'XII', 10: 'X', 11: 'XI', 12: 'XII', 'kelas x': 'X', 'kelas xi': 'XI', 'kelas xii': 'XII', 'kelas 10': 'X', 'kelas 11': 'XI', 'kelas 12': 'XII' };
+const TINGKAT_KOLOM = { x: '10', xi: '11', xii: '12', 10: '10', 11: '11', 12: '12', 'kelas x': '10', 'kelas xi': '11', 'kelas xii': '12', 'kelas 10': '10', 'kelas 11': '11', 'kelas 12': '12' };
 const judulKolom = s => String(s ?? '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 const inisialKata = s => String(s || '').split(/\s+/).filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').toUpperCase();
 
@@ -4546,7 +4550,7 @@ function parseTingkatImpor(t) {
   const s = String(t ?? '').toUpperCase().replace(/KELAS/g, ' ').trim();
   if (!s) return '';
   if (/SEMUA|ALL/.test(s)) return 'SEMUA';
-  const urut = ['X', 'XI', 'XII'], kode = v => ({ 10: 'X', 11: 'XI', 12: 'XII', X: 'X', XI: 'XI', XII: 'XII' }[v]);
+  const urut = TINGKAT, kode = v => ({ 10: '10', 11: '11', 12: '12', X: '10', XI: '11', XII: '12' }[v]);
   const rentang = /^(XII|XI|X|10|11|12)\s*(?:-|\u2013|S\.?D\.?|SAMPAI)\s*(XII|XI|X|10|11|12)$/.exec(s);
   if (rentang) { const a = urut.indexOf(kode(rentang[1])), b = urut.indexOf(kode(rentang[2])); return urut.slice(Math.min(a, b), Math.max(a, b) + 1); }
   const out = [];
@@ -4672,7 +4676,7 @@ function olahImporMapel(det, op) {
       kons = konsTok.map(x => konsList.find(k => normM(k) === normM(x) || inisialKata(k) === normM(x))).filter(Boolean);
       konsTok.filter(x => !konsList.some(k => normM(k) === normM(x) || inisialKata(k) === normM(x))).forEach(x => r.peringatan.push(`Konsentrasi "${x}" tidak ada di rombel TA ini`));
     }
-    if (tk === false) r.peringatan.push('Tingkat tidak dikenali (tulis X, XI, XII, X-XII, atau Semua)');
+    if (tk === false) r.peringatan.push('Tingkat tidak dikenali (tulis 10, 11, 12, rentang 10-12, atau Semua)');
     if (op.pasang === 'semua') r.kelas = S.kelas.slice();
     else if (op.pasang === 'kolom' && tk !== false && !(tk === '' && kons === '') && !(Array.isArray(kons) && !kons.length))
       r.kelas = S.kelas.filter(k => (tk === '' || tk === 'SEMUA' || tk.includes(k.tingkat)) && (kons === '' || kons === 'SEMUA' || kons.includes(k.konsentrasi_keahlian)));
@@ -4771,7 +4775,7 @@ function unduhTemplatMapel() {
     ? S.mapel.slice().sort((a, b) => urutKel(a.kelompok) - urutKel(b.kelompok) || String(a.kelompok).localeCompare(String(b.kelompok)) || (+a.urutan_rapor || 0) - (+b.urutan_rapor || 0))
       .map(m => [m.kode, m.nama_mapel, m.kelompok, m.batas_ketuntasan === '' || m.batas_ketuntasan == null ? '' : +m.batas_ketuntasan, +m.urutan_rapor || '', m.aktif === 'Tidak' ? 'Tidak' : 'Ya', '', ''])
     : [['PAI', 'Pendidikan Agama Islam dan Budi Pekerti', 'A', '', 1, 'Ya', 'Semua', ''], ['PP', 'Pendidikan Pancasila', 'A', '', 2, 'Ya', 'Semua', ''], ['BIND', 'Bahasa Indonesia', 'A', '', 3, 'Ya', 'Semua', ''],
-      ['MTK', 'Matematika', 'B', '', 1, 'Ya', 'X, XI', ''], ['DDTO', 'Dasar-Dasar Teknik Otomotif', 'B', 75, 2, 'Ya', 'X', 'Teknik Kendaraan Ringan'], ['AIK1', 'Pendidikan Al-Islam', 'C', '', 1, 'Ya', 'Semua', '']];
+      ['MTK', 'Matematika', 'B', '', 1, 'Ya', '10, 11', ''], ['DDTO', 'Dasar-Dasar Teknik Otomotif', 'B', 75, 2, 'Ya', '10', 'Teknik Kendaraan Ringan'], ['AIK1', 'Pendidikan Al-Islam', 'C', '', 1, 'Ya', 'Semua', '']];
   const petunjuk = [['Kolom', 'Cara mengisi'],
     ['Kode', 'Boleh kosong: dibuat otomatis dari nama. Dipakai untuk mencocokkan mapel yang sudah ada.'],
     ['Nama mata pelajaran', 'Wajib diisi. Mapel yang sudah ada juga dicocokkan lewat nama.'],
@@ -4779,7 +4783,7 @@ function unduhTemplatMapel() {
     ['KKM', 'Angka 0-100. Kosong = ikut KKM umum.'],
     ['Urutan rapor', 'Urutan di dalam kelompoknya. Kosong = mapel baru ditaruh setelah mapel yang sudah ada, mengikuti urutan baris.'],
     ['Aktif', 'Ya \x2f Tidak. Kosong = Ya.'],
-    ['Tingkat', 'X, XI, XII, rentang X-XII, atau Semua. Bisa juga tiga kolom terpisah X | XI | XII berisi jam pelajaran (sel kosong atau 0 = tidak diajarkan).'],
+    ['Tingkat', '10, 11, 12, rentang 10-12, atau Semua (X, XI, XII juga dikenali). Bisa juga tiga kolom terpisah 10 | 11 | 12 berisi jam pelajaran (sel kosong atau 0 = tidak diajarkan).'],
     ['Konsentrasi keahlian', 'Nama atau singkatan (mis. TKR, TKJ). Kosong = semua konsentrasi.'],
     ['Pasang ke rombel', 'Bila Tingkat DAN Konsentrasi sama-sama kosong, mapel tidak dipasang ke rombel. Pemasangan hanya menambah, tidak pernah menghapus.'],
     ['Catatan', S.mapel.length ? 'Baris berisi daftar mapel saat ini; ubah, tambah baris baru, lalu impor kembali.' : 'Baris contoh boleh dihapus atau diganti.']];
@@ -4793,7 +4797,7 @@ async function wizardImporMapel(opsi = {}) {
   const W = { berkas: '', sheets: [], idx: 0, det: null, hanyaBaru: false, pasang: '', teks: '', kelDefault: KELOMPOK[0] };
   const m = modal({ judul: 'Impor daftar mata pelajaran', sub: 'Dari Excel (.xlsx), CSV, atau tempelan Google Sheets', ikon: 'file-earmark-arrow-up', tone: 'lime', ukuran: 'xl', tutupLuar: false });
   const langkah1 = () => {
-    m.isi(`<div class="al al-info mb3">${ic('info-circle')}<div class="sm">Satu baris per mata pelajaran. Kolom dikenali dari judulnya: <b>Kode<\x2fb>, <b>Nama mata pelajaran<\x2fb>, <b>Kelompok<\x2fb>, <b>KKM<\x2fb>, <b>Urutan rapor<\x2fb>, <b>Aktif<\x2fb>, <b>Tingkat<\x2fb>, <b>Konsentrasi keahlian<\x2fb> &mdash; hanya <b>Nama<\x2fb> yang wajib. Struktur kurikulum dengan kolom <b>X | XI | XII<\x2fb> dan baris judul <b>A. \x2f B. \x2f C.<\x2fb> juga terbaca.<\x2fdiv><\x2fdiv>
+    m.isi(`<div class="al al-info mb3">${ic('info-circle')}<div class="sm">Satu baris per mata pelajaran. Kolom dikenali dari judulnya: <b>Kode<\x2fb>, <b>Nama mata pelajaran<\x2fb>, <b>Kelompok<\x2fb>, <b>KKM<\x2fb>, <b>Urutan rapor<\x2fb>, <b>Aktif<\x2fb>, <b>Tingkat<\x2fb>, <b>Konsentrasi keahlian<\x2fb> &mdash; hanya <b>Nama<\x2fb> yang wajib. Struktur kurikulum dengan kolom <b>10 | 11 | 12<\x2fb> (atau X | XI | XII) dan baris judul <b>A. \x2f B. \x2f C.<\x2fb> juga terbaca.<\x2fdiv><\x2fdiv>
       <div class="row between mb2"><span class="lbl">Berkas<\x2fspan><button type="button" class="btn btn-sm btn-ghost" data-im-templat>${ic('download')} Unduh templat Excel<\x2fbutton><\x2fdiv>
       <label class="dz mb3" id="imDz"><input type="file" id="imFile" accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden>${ic('cloud-arrow-up')}<b>Pilih atau seret berkas ke sini<\x2fb><span class="xs muted">Excel .xlsx \u00b7 CSV \u00b7 maks. 10 MB &middot; dari Google Sheets: File \u2192 Download \u2192 .xlsx<\x2fspan><\x2flabel>
       <label class="lbl" for="imTeks">atau tempel langsung (<kbd>Ctrl<\x2fkbd>+<kbd>V<\x2fkbd>) dari Excel \x2f Google Sheets &mdash; langsung terbaca, cukup kolom nama pun bisa<\x2flabel>
