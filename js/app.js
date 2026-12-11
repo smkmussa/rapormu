@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.8';
+const VERSI_KLIEN = '2.7.9';
 
 
 
@@ -579,7 +579,9 @@ function terapkanLogin(root, c, aset = {}) {
   if (!root || !c) return;
   const q = k => root.querySelector(`[data-lg="${k}"]`), app = (S.set && S.set.nama_aplikasi) || (window.__AWAL__ || {}).app || 'RaporMu';
   const isi = (k, t) => { const e = q(k); if (e) { e.textContent = t; e.hidden = !t; } };
-  isi('judul', c.judul); isi('deskripsi', c.deskripsi); isi('label', c.label); isi('formSub', c.formSub);
+  const jd = q('judul'); if (jd) { jd.innerHTML = h(c.judul || '').replace(/\*([^*]+)\*/g, '<span class="sorot">$1<\x2fspan>'); jd.hidden = !c.judul; }
+  const lb = q('label'); if (lb) { lb.textContent = c.label || ''; const pil = lb.closest('.lencana'); if (pil) pil.hidden = !c.label; }
+  isi('deskripsi', c.deskripsi); isi('formSub', c.formSub);
   const fj = q('formJudul'); if (fj) fj.textContent = (c.formJudul || 'Masuk ke {aplikasi}').replace(/\{aplikasi\}/gi, app);
   const bt = q('bantuan'); if (bt) { bt.innerHTML = h(c.bantuan) + (c.kontak ? ` <a href="${waLink(c.kontak)}" target="_blank" rel="noopener" class="c-vio b">${ic('whatsapp')} Hubungi admin<\x2fa>` : ''); bt.hidden = !c.bantuan && !c.kontak; }
   const ft = q('fitur'); if (ft) { ft.hidden = !(c.fitur || []).length; ft.innerHTML = (c.fitur || []).map((f, i) => `<span>${ic(IKON_FITUR[i] || 'check2')} ${h(f)}<\x2fspan>`).join(''); }
@@ -589,6 +591,7 @@ function terapkanLogin(root, c, aset = {}) {
     const pakai = c.latar === 'gambar' && aset.latar, g = (c.gelap ?? 70) / 100;
     hero.style.backgroundImage = pakai ? `linear-gradient(180deg,rgba(12,32,78,${g}),rgba(12,32,78,${Math.min(0.96, g + 0.18)})),url("${aset.latar}")` : '';
     if (pakai) hero.dataset.gambar = '1'; else delete hero.dataset.gambar;
+    root.classList.toggle('lg-gambar', !!pakai);
   }
   const lg = q('logo');
   if (lg) { const ada = c.logo && aset.logo; lg.innerHTML = ada ? `<img src="${aset.logo}" alt="" style="width:100%;height:100%;object-fit:contain">` : LOGO_APP; lg.style.background = ada ? '#fff' : ''; lg.style.padding = ada ? '3px' : ''; }
@@ -4892,19 +4895,19 @@ function renderTampilan(el) {
       <div class="row mt2"><span class="sm b">Nada:<\x2fspan>${seg('lgNada', p.nada, [['info', 'Info', 'info-circle'], ['peringatan', 'Peringatan', 'exclamation-triangle'], ['sukses', 'Sukses', 'check-circle']])}<\x2fdiv>
       <div class="f mt2"><label for="lg_peng">Isi pengumuman<\x2flabel><textarea class="in" id="lg_peng" rows="2" maxlength="300" data-lcfg="pengumuman.teks" placeholder="Batas input nilai ASTS: 12 Desember 2026.">${h(p.teks)}<\x2ftextarea><\x2fdiv>`)}
     ${kartu('layout-sidebar', 'Panel sambutan (kiri)', 'Tampil di layar lebar; di ponsel pengguna langsung melihat formulir masuk.', `<div class="fg">
-      ${fld('judul', 'Judul besar', 'maxlength="140"')}${area('deskripsi', 'Deskripsi', 400)}
+      ${fld('label', 'Lencana di atas judul', 'maxlength="60"', 'Kosongkan untuk menyembunyikan lencana.')}
+      ${fld('judul', 'Judul besar', 'maxlength="140"', 'Apit kata dengan tanda bintang untuk warna gradasi, mis. <code>Nilai *tertib*, rapor *rapi*.<\x2fcode>')}${area('deskripsi', 'Deskripsi', 400)}
       <div class="f"><span class="lbl">Label fitur (maks. 4 \u2014 kosongkan semua untuk menyembunyikan)<\x2fspan><div class="g c2" style="gap:8px">${[0, 1, 2, 3].map(i => `<input class="in" data-lfitur="${i}" maxlength="40" value="${h((W.fitur || [])[i] || '')}" placeholder="Fitur ${i + 1}" aria-label="Label fitur ${i + 1}">`).join('')}<\x2fdiv><\x2fdiv>
-      <div class="g c2" style="gap:10px">${tgl('kartu', 'Kartu ringkasan', 'Hiasan "Capaian Pembelajaran" di panel kiri', W.kartu)}${tgl('logo', 'Logo sekolah', S.set.file_logo ? 'Diambil dari logo di Pengaturan' : 'Belum ada logo \u2014 unggah di Pengaturan', W.logo)}<\x2fdiv>
-      <div class="f"><span class="lbl">Latar panel<\x2fspan>${seg('lgLatar', W.latar, [['gelap', 'Biru bawaan', 'palette'], ['gambar', 'Gambar sendiri', 'image']])}<\x2fdiv>
+      <div class="g c2" style="gap:10px">${tgl('kartu', 'Kartu alur rapor', 'Hiasan "Nilai \u203a Capaian \u203a Catatan \u203a Rapor" di panel kiri', W.kartu)}${tgl('logo', 'Logo sekolah', S.set.file_logo ? 'Diambil dari logo di Pengaturan' : 'Belum ada logo \u2014 unggah di Pengaturan', W.logo)}<\x2fdiv>
+      <div class="f"><span class="lbl">Latar panel<\x2fspan>${seg('lgLatar', W.latar, [['gelap', 'Kaca biru (bawaan)', 'palette'], ['gambar', 'Gambar sendiri', 'image']])}<\x2fdiv>
       ${W.latar === 'gambar' ? `<div class="tile row" style="flex-wrap:wrap;gap:16px"><div style="width:200px;height:112px;border:1.5px dashed var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--grad-hero);flex:none">${bgUrl ? `<img src="${bgUrl}" alt="Gambar latar login" style="width:100%;height:100%;object-fit:cover">` : `<span class="xs" style="color:var(--on-dark-muted)">${bgId ? 'Memuat\u2026' : 'Belum ada gambar'}<\x2fspan>`}<\x2fdiv>
         <div class="grow" style="min-width:200px"><b class="sm">Gambar latar<\x2fb><div class="xs muted">Foto gedung atau kegiatan sekolah, lanskap \u00b11920 \u00d7 1080 px (JPG\x2fPNG). Otomatis diperkecil sebelum diunggah.<\x2fdiv>
           <div class="row mt1"><button class="btn btn-sm btn-out" data-aksi="lgUnggah">${ic('upload')} ${bgId ? 'Ganti' : 'Unggah'}<\x2fbutton>${bgId ? `<button class="btn btn-sm btn-ghost c-err" data-aksi="lgHapusLatar">${ic('trash')} Hapus<\x2fbutton>` : ''}<\x2fdiv>
           <div class="f mt2"><div class="row between"><span class="lbl">Gelapkan gambar<\x2fspan><span class="mono xs" id="lgGelapLbl">${W.gelap}%<\x2fspan><\x2fdiv><input type="range" class="rng" min="0" max="90" step="5" data-lcfg="gelap" data-num value="${W.gelap}" aria-label="Tingkat gelap gambar latar"><span class="help">Semakin gelap, teks putih semakin mudah dibaca.<\x2fspan><\x2fdiv><\x2fdiv><\x2fdiv>` : ''}
     <\x2fdiv>`)}
     ${kartu('person-vcard', 'Kartu formulir masuk (kanan)', 'Teks di atas dan di bawah kolom username & password.', `<div class="fg">
-      ${fld('label', 'Label kecil di atas nama aplikasi', 'maxlength="60"')}
-      ${fld('formJudul', 'Judul formulir', 'maxlength="80"', 'Tulis <code>{aplikasi}<\x2fcode> untuk menyisipkan nama aplikasi.')}
-      ${area('formSub', 'Kalimat pengantar', 220)}${area('bantuan', 'Teks bantuan di bawah tombol Masuk', 220)}
+      ${fld('formJudul', 'Judul formulir', 'maxlength="80"', 'Tulis <code>{aplikasi}<\x2fcode> untuk menyisipkan nama aplikasi. Di bawahnya selalu tampil nama aplikasi & sekolah.')}
+      ${area('formSub', 'Kalimat pengantar (opsional)', 220)}${area('bantuan', 'Teks bantuan di bawah tombol Masuk', 220)}
       ${fld('kontak', 'Nomor WhatsApp Super Admin (opsional)', 'inputmode="tel" maxlength="20" placeholder="0812xxxxxxxx"', 'Bila diisi, muncul tautan "Hubungi admin" serta tombol WhatsApp di jendela Lupa sandi.')}
     <\x2fdiv>`)}
   <\x2fdiv>

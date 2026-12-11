@@ -28,43 +28,45 @@
 
 
   <div id="vLogin" class="login" hidden>
-    <section class="login-hero" aria-hidden="true" data-lg="hero">
-      <div class="brand"><div class="lg" data-lg="logo"><svg class="logo-app" viewBox="0 0 256 256" aria-hidden="true"><use href="#lgMatahari" width="256" height="256"></use></svg></div><div><b class="js-app">RaporMu</b><small class="js-appsub">SMK Muhammadiyah 1 Sangatta</small></div></div>
-      <div class="hero-card" data-lg="kartu">
-        <div class="t"><div class="ib sm"><i class="bi bi-patch-check"></i></div><div class="grow"><b class="sm">Capaian Pembelajaran</b><div class="xs" style="color:var(--on-dark-muted)">Kelas X TKR 1 &#xb7; tervalidasi</div></div><span class="pill sm p-lime">Lengkap</span></div>
-        <div class="m"><div>Siswa<b>36</b></div><div>Rata-rata<b style="color:var(--hero-aksen)">84,2</b></div><div>Status<b class="sm">Siap</b></div></div>
+    <div class="login-latar" data-lg="hero" aria-hidden="true"></div>
+    <section class="login-hero" aria-hidden="true">
+      <span class="lencana"><i class="bi bi-patch-check"></i> <span data-lg="label">E-Rapor Kurikulum Merdeka</span></span>
+      <h1 data-lg="judul">Nilai <span class="sorot">tertib</span>, rapor <span class="sorot">rapi</span>.</h1>
+      <p data-lg="deskripsi">Isi nilai dan capaian kompetensi dari Excel, tinjau bersama wali kelas, lalu cetak rapor A4 seragam untuk satu kelas sekaligus.</p>
+      <div class="alur" data-lg="kartu">
+        <div class="alur-i"><b class="k1">Nilai</b><small>dari Excel</small></div><span class="alur-p"><i class="bi bi-chevron-right"></i></span>
+        <div class="alur-i"><b class="k2">Capaian</b><small>deskripsi otomatis</small></div><span class="alur-p"><i class="bi bi-chevron-right"></i></span>
+        <div class="alur-i"><b class="k3">Catatan</b><small>wali kelas</small></div><span class="alur-p"><i class="bi bi-chevron-right"></i></span>
+        <div class="alur-i"><b class="k4">Rapor</b><small>PDF satu kelas</small></div>
       </div>
-      <h1 data-lg="judul">Nilai dan rapor sekolah, rapi dalam satu tempat.</h1>
-      <p data-lg="deskripsi">Super Admin mengisi nilai akhir dan capaian kompetensi langsung dari Excel, wali kelas meninjau, merevisi, menambah catatan, lalu mencetak rapor A4 seragam untuk satu kelas sekaligus.</p>
-      <div class="hero-chips" data-lg="fitur"><span><i class="bi bi-clipboard-check"></i> Tempel dari Excel</span><span><i class="bi bi-printer"></i> Rapor PDF per kelas</span><span><i class="bi bi-shield-check"></i> Kurikulum Merdeka</span></div>
-      <div class="hero-foot"><span class="js-sekolah">SMK Muhammadiyah 1 Sangatta</span><span><span class="dot" style="color:#6EE7B7"></span> Server aktif</span></div>
+      <div class="hero-chips" data-lg="fitur" hidden></div>
     </section>
     <section class="login-side">
       <div class="login-card">
-        <div class="row between">
-          <div class="row"><div class="ib ib-logo"><svg class="logo-app" viewBox="0 0 256 256" aria-hidden="true"><use href="#lgMatahari" width="256" height="256"></use></svg></div><div><div class="xs muted" data-lg="label">Portal Penilaian Resmi</div><b style="font-size:18px" class="js-app">RaporMu</b></div></div>
-          <span class="pill p-mint js-periode">Semester Ganjil</span>
+        <div class="lc-kepala">
+          <div class="lc-ikon ib-logo" data-lg="logo"><svg class="logo-app" viewBox="0 0 256 256" aria-hidden="true"><use href="#lgMatahari" width="256" height="256"></use></svg></div>
+          <span class="pill p-mint lc-periode"><i class="bi bi-calendar3"></i> <span class="js-ta">&#x2014;</span> &#xb7; <span class="js-periode">Semester Ganjil</span></span>
         </div>
 
 
         <form id="formLogin" novalidate>
-          <h2 data-lg="formJudul">Masuk ke <span class="js-app">RaporMu</span></h2>
-          <p class="lead" data-lg="formSub">Gunakan akun yang diberikan Super Admin sekolah sebagai <b style="color:var(--text)">Super Admin</b> atau <b style="color:var(--text)">Wali Kelas</b>.</p>
+          <h2 data-lg="formJudul">Masuk</h2>
+          <p class="lc-sub"><span class="js-app">RaporMu</span> &#xb7; <span class="js-sekolah">SMK Muhammadiyah 1 Sangatta</span></p>
+          <p class="lead" data-lg="formSub" hidden></p>
           <div data-lg="pengumuman" class="al al-info mb3" role="status" hidden></div>
           <div id="loginAlert" class="mb3" hidden></div>
           <div class="fg">
             <div class="f">
-              <label for="lgUser">Username</label>
-              <div class="in-ic"><i class="bi bi-person"></i><input id="lgUser" class="in" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Contoh: ahmad.fauzi" required style="height:52px"></div>
+              <label for="lgUser">Nama pengguna</label>
+              <div class="in-ic"><i class="bi bi-person"></i><input id="lgUser" class="in in-lg" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="mis. ahmad.fauzi" required></div>
             </div>
             <div class="f">
-              <div class="row between"><label for="lgPass">Password</label><button type="button" class="btn-ghost xs c-vio" data-aksi="lupaSandi" style="border:0;background:none;cursor:pointer;font-weight:600">Lupa sandi?</button></div>
-              <div class="in-ic"><i class="bi bi-lock"></i><input id="lgPass" type="password" class="in" autocomplete="current-password" placeholder="Password Anda" required style="height:52px"><button type="button" class="eye" data-aksi="lihatSandi" data-target="lgPass" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button></div>
+              <div class="row between"><label for="lgPass">Sandi</label><button type="button" class="lupa c-vio" data-aksi="lupaSandi">Lupa sandi?</button></div>
+              <div class="in-ic"><i class="bi bi-lock"></i><input id="lgPass" type="password" class="in in-lg" autocomplete="current-password" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;" required><button type="button" class="eye" data-aksi="lihatSandi" data-target="lgPass" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button></div>
             </div>
-            <div class="note sm"><i class="bi bi-calendar3 c-vio"></i><span class="grow">Tahun Ajaran: <b class="js-ta">&#x2014;</b></span></div>
           </div>
-          <button type="submit" id="btnMasuk" class="btn btn-lime btn-masuk mt3">Masuk <i class="bi bi-arrow-right"></i></button>
-          <p class="center sm muted mt3 mb0" data-lg="bantuan">Belum punya akun atau lupa password? Hubungi Super Admin sekolah.</p>
+          <button type="submit" id="btnMasuk" class="btn btn-lime btn-masuk"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
+          <p class="lc-bantuan" data-lg="bantuan">Hanya untuk pengguna terdaftar. Lupa sandi? Hubungi Super Admin sekolah.</p>
         </form>
 
 
