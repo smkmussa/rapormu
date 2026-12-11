@@ -97,16 +97,21 @@
       <div class="nav side-out"><button data-aksi="keluar"><i class="bi bi-box-arrow-left"></i> Keluar</button></div>
     </aside>
     <div id="scrim" class="scrim" data-aksi="tutupMenu"></div>
+    <div id="menuLainScrim" class="menu-lain-scrim" data-aksi="tutupLainnya" hidden></div>
+    <section id="menuLain" class="menu-lain" role="dialog" aria-modal="true" aria-labelledby="menuLainJudul" hidden></section>
+    <nav id="navBawah" class="nav-bawah" aria-label="Menu utama"></nav>
 
     <div class="main">
       <header class="topbar">
         <button class="icon-btn menu-btn" data-aksi="bukaMenu" aria-label="Buka menu"><i class="bi bi-list"></i></button>
+        <div class="brand brand-top"><div class="lg" id="topLogo"><svg class="logo-app" viewBox="0 0 256 256" aria-hidden="true"><use href="#lgMatahari" width="256" height="256"></use></svg></div><div class="brand-t"><b class="js-app">RaporMu</b><small class="js-appsub">SMK Muhammadiyah 1 Sangatta</small></div></div>
         <div class="search" role="search">
           <i class="bi bi-search"></i>
           <input id="cariGlobal" type="search" placeholder="Cari siswa (nama/NISN)&#x2026;" autocomplete="off" aria-label="Cari siswa">
           <div id="cariHasil" class="search-hasil" hidden></div>
         </div>
         <div class="top-sp"></div>
+        <button class="icon-btn btn-cari" data-aksi="bukaCari" aria-label="Cari siswa"><i class="bi bi-search"></i></button>
         <span id="chipPeriode" class="chip-per"><span class="dot"></span><span>&#x2014;</span></span>
         <button class="icon-btn" data-aksi="tema" aria-label="Ganti tema terang/gelap"><i class="bi bi-moon-stars" id="ikonTema"></i></button>
         <button class="icon-btn hide-sm" data-aksi="panduan" aria-label="Bantuan"><i class="bi bi-question-circle"></i></button>

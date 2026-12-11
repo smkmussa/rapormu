@@ -485,6 +485,55 @@ kbd{font-family:var(--mono);font-size:11.5px;background:var(--card);border:1px s
   .toasts{left:12px;right:12px;bottom:12px;align-items:stretch}.toast{max-width:none;min-width:0}
   .chips .pill{max-width:100%;height:auto;min-height:26px;padding-top:4px;padding-bottom:4px;white-space:normal}
 }
+/* Ponsel: sidebar diganti bottom bar + lembar "Lainnya" (Revisi 16). Tablet & komputer tetap memakai sidebar. */
+.nav-bawah,.menu-lain,.menu-lain-scrim,.btn-cari,.brand-top{display:none}
+@keyframes naik{from{transform:translateY(28px);opacity:.5}}
+@media (max-width:767px){
+  :root{--nav-bawah:calc(66px + env(safe-area-inset-bottom))}
+  .sidebar,.menu-btn,.scrim,.top-sp{display:none!important}
+  .topbar .search{display:none}
+  .topbar.cari-buka .search{display:block;position:absolute;left:8px;right:8px;top:8px;bottom:8px;z-index:3}
+  .topbar.cari-buka .search input{height:100%}
+  .btn-cari{display:grid}
+  .brand-top{display:flex;flex:1;min-width:0;padding:0;gap:10px}
+  .brand-top .lg{width:36px;height:36px;border-radius:9px;box-shadow:none}
+  .brand-top .brand-t{min-width:0}
+  .brand-top b{font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-top small{font-size:11.5px;max-width:none}
+  .user-chip{border-left:0;padding-left:0}
+  .nav-bawah{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:57;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -12px 30px -24px rgba(19,41,75,.5)}
+  .nav-bawah button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:54px;padding:6px 2px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:600;line-height:1.15;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+  .nav-bawah button i{font-size:20px;line-height:1}
+  .nav-bawah button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-bawah button.aktif{background:var(--lav);color:var(--lav-ink)}
+  .nav-bawah button:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+  .content{padding-bottom:calc(var(--nav-bawah) + 28px)}
+  .dockbar{bottom:var(--nav-bawah);margin-bottom:-28px}
+  .savebar{bottom:calc(var(--nav-bawah) + 12px)}
+  .toasts{bottom:calc(var(--nav-bawah) + 12px)}
+  .menu-lain-scrim{display:block;position:fixed;inset:0;background:var(--scrim);z-index:55;animation:redup .15s ease-out}
+  .menu-lain{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:var(--nav-bawah);z-index:56;max-height:calc(100% - var(--nav-bawah) - 40px);background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -18px 40px -20px rgba(8,24,70,.45);padding:8px 16px 16px;animation:naik .22s ease-out}
+  .ml-pegangan{flex:none;width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
+  .ml-kepala{flex:none;display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:6px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+  .ml-kepala .av{width:46px;height:46px;font-size:16px;border-radius:50%}
+  .ml-kepala b{display:block;font-size:16px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ml-kepala h2{margin:0 0 0 4px;font-size:19px}
+  .ml-kepala .grow{min-width:0}
+  .ml-kepala .icon-btn{flex:none;border-radius:50%}
+  .ml-isi{overflow:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 4px}
+  .ml-label{font-size:11.5px;font-weight:700;color:var(--muted);margin:16px 4px 8px;letter-spacing:.06em;text-transform:uppercase}
+  .ml-grup{display:flex;flex-direction:column;gap:8px}
+  .ml-item{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:9px 14px 9px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ml-item.aktif{border-color:var(--lav-ink)}
+  .ml-item:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .ml-item small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted)}
+  .ml-item .tag{font-size:10.5px;font-weight:700;background:var(--lav);color:var(--lav-ink);border-radius:999px;padding:2px 8px}
+  .ml-ik{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--lav);color:var(--lav-ink);font-size:18px}
+  .ml-ch{color:var(--muted);font-size:13px}
+  .ml-keluar{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:18px;border-radius:16px;background:var(--danger-soft);color:var(--danger-ink);font-weight:700;font-size:15px;cursor:pointer}
+  .ml-keluar:focus-visible{outline:2px solid var(--danger-ink);outline-offset:2px}
+  html.ml-buka,html.ml-buka body{overflow:hidden}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-:root{--erapor-versi:"2.7.5"}
+:root{--erapor-versi:"2.7.6"}

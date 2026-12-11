@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.5';
+const VERSI_KLIEN = '2.7.6';
 
 
 
@@ -400,6 +400,58 @@ function menuPeran() {
   if (S.me.isSA) return [['Menu utama', ['dashboard', 'nilai', 'kelasku', 'rapor', 'identitas', 'rekap', 'pts']], ['Data master', ['siswa', 'imporsiswa', 'kelas', 'mapel', 'ekskul']], ['Sistem', ['akun', 'pengaturan', 'cetak', 'tampilan', 'log', 'profil']]];
   return isWali() ? [['Kelas perwalian', ['dashboard', 'nilai', 'kelasku', 'rapor', 'identitas', 'rekap', 'pts']], ['Akun', ['profil']]] : [['Menu utama', ['dashboard']], ['Akun', ['profil']]];
 }
+const LABEL_BAWAH = { dashboard: 'Dashboard', nilai: () => (S.me.isSA ? 'Input Nilai' : 'Nilai'), kelasku: 'Kelas Saya', rapor: 'Rapor', profil: 'Profil' };
+function menuBawah() {
+  if (S.me.isSA) return [{ hal: 'dashboard' }, { hal: 'nilai' }, { grup: 'Data master', label: 'Data Master', ikon: 'database' }, { hal: 'rapor' }];
+  return isWali() ? [{ hal: 'dashboard' }, { hal: 'nilai' }, { hal: 'kelasku' }, { hal: 'rapor' }] : [{ hal: 'dashboard' }, { hal: 'profil' }];
+}
+const labelBawah = k => { const l = LABEL_BAWAH[k]; return typeof l === 'function' ? l() : l || judulHal(k); };
+const grupHal = k => (menuPeran().find(x => x[1].indexOf(k) > -1) || [])[0] || '';
+function renderNavBawah() {
+  const el = $('#navBawah');
+  if (!el) return;
+  el.innerHTML = menuBawah().map(it => it.grup
+    ? `<button data-aksi="bukaLainnya" data-grup="${h(it.grup)}" aria-haspopup="dialog">${ic(it.ikon)}<span>${h(it.label)}<\x2fspan><\x2fbutton>`
+    : `<button data-aksi="buka" data-hal="${it.hal}">${ic(HAL[it.hal].ikon)}<span>${h(labelBawah(it.hal))}<\x2fspan><\x2fbutton>`).join('') +
+    `<button data-aksi="bukaLainnya" data-lainnya="1" aria-haspopup="dialog">${ic('grid')}<span>Lainnya<\x2fspan><\x2fbutton>`;
+  tandaiNavBawah();
+}
+function tandaiNavBawah() {
+  const tb = $$('#navBawah button');
+  if (!tb.length) return;
+  const terbuka = !$('#menuLain').hidden, aktif = S.hal ? indukHal(S.hal) : '';
+  let cocok = tb.find(b => (terbuka ? (S.ui.grupLain ? b.dataset.grup === S.ui.grupLain : !!b.dataset.lainnya) : b.dataset.hal === aktif || (!!b.dataset.grup && b.dataset.grup === grupHal(aktif))));
+  if (!cocok && aktif && !terbuka) cocok = tb.find(b => b.dataset.lainnya);
+  tb.forEach(b => { const on = b === cocok; b.classList.toggle('aktif', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+function isiLainnya(grup) {
+  const diBar = menuBawah().filter(x => x.hal).map(x => x.hal), aktif = S.hal ? indukHal(S.hal) : '';
+  const kel = menuPeran().filter(x => !grup || x[0] === grup).map(x => [x[0], x[1].filter(k => grup || diBar.indexOf(k) < 0)]).filter(x => x[1].length);
+  const wali = S.waliKelas.map(id => singkat(namaKelas(id))).join(', ');
+  const peran = S.me.isSA ? 'Super Admin' : wali ? 'Wali Kelas ' + wali : 'Guru';
+  const item = k => { const d = HAL[k], tag = d.tag ? d.tag() : ''; return `<button class="ml-item${k === aktif ? ' aktif' : ''}" data-aksi="buka" data-hal="${k}"${k === aktif ? ' aria-current="page"' : ''}><span class="ml-ik">${ic(d.ikon)}<\x2fspan><span class="grow">${h(judulHal(k))}<\x2fspan>${tag ? `<span class="tag">${h(tag)}<\x2fspan>` : ''}${ic('chevron-right', 'ml-ch')}<\x2fbutton>`; };
+  const panduan = `<button class="ml-item" data-aksi="panduan"><span class="ml-ik">${ic('book')}<\x2fspan><span class="grow">Panduan Penggunaan<small>${h($('#guideTeks').textContent)}<\x2fsmall><\x2fspan>${ic('chevron-right', 'ml-ch')}<\x2fbutton>`;
+  $('#menuLain').innerHTML = `<div class="ml-pegangan" aria-hidden="true"><\x2fdiv>
+    <div class="ml-kepala">${grup ? `<h2 id="menuLainJudul" class="grow">${h(grup === 'Data master' ? 'Data Master' : grup)}<\x2fh2>` : `${av(S.me.nama)}<div class="grow"><b id="menuLainJudul">${h(S.me.nama)}<\x2fb><span class="pill p-lav">${h(peran)}<\x2fspan><\x2fdiv>`}<button class="icon-btn" data-aksi="tutupLainnya" aria-label="Tutup menu">${ic('x-lg')}<\x2fbutton><\x2fdiv>
+    <div class="ml-isi">${kel.map((x, i) => `${grup ? '' : `<div class="ml-label">${h(x[0])}<\x2fdiv>`}<div class="ml-grup">${x[1].map(item).join('')}${!grup && i === kel.length - 1 ? panduan : ''}<\x2fdiv>`).join('')}${grup ? '' : `<button class="ml-keluar" data-aksi="keluar">${ic('box-arrow-right')} Keluar<\x2fbutton>`}<\x2fdiv>`;
+}
+function bukaLainnya(grup) {
+  S.ui.grupLain = grup || '';
+  S.ui.pembukaLain = document.activeElement;
+  isiLainnya(S.ui.grupLain);
+  $('#menuLain').hidden = false; $('#menuLainScrim').hidden = false;
+  document.documentElement.classList.add('ml-buka');
+  tandaiNavBawah();
+  const x = $('#menuLain [data-aksi="tutupLainnya"]'); if (x) x.focus();
+}
+function tutupLainnya(kembalikanFokus) {
+  if (!$('#menuLain') || $('#menuLain').hidden) return;
+  $('#menuLain').hidden = true; $('#menuLainScrim').hidden = true;
+  document.documentElement.classList.remove('ml-buka');
+  S.ui.grupLain = '';
+  tandaiNavBawah();
+  if (kembalikanFokus && S.ui.pembukaLain && S.ui.pembukaLain.focus) S.ui.pembukaLain.focus();
+}
 function izin(hal) {
   const d = HAL[hal];
   if (!d || !S.me) return false;
@@ -425,8 +477,9 @@ function renderShell() {
   $$('.js-app').forEach(e => { e.textContent = S.set.nama_aplikasi || 'RaporMu'; });
   $$('.js-appsub').forEach(e => { e.textContent = S.set.subjudul_aplikasi || S.set.nama_sekolah || ''; });
   $('#guideTeks').textContent = S.me.isSA ? 'Alur input nilai, data wali kelas, kunci periode, dan cetak rapor.' : 'Cara meninjau & merevisi nilai, catatan wali, dan cetak rapor.';
-  if (S.set.file_logo) gambar(S.set.file_logo).then(u => { if (u) $('#sideLogo').innerHTML = `<img src="${u}" alt="Logo sekolah">`; });
+  if (S.set.file_logo) gambar(S.set.file_logo).then(u => { if (u) ['#sideLogo', '#topLogo'].forEach(q => { if ($(q)) $(q).innerHTML = `<img src="${u}" alt="Logo sekolah">`; }); });
   if (S.hal) { const a = indukHal(S.hal); $$('#nav button[data-hal]').forEach(b => b.classList.toggle('aktif', b.dataset.hal === a)); }
+  renderNavBawah();
 }
 async function buka(hal, param = {}, o = {}) {
   if (!izin(hal)) hal = 'dashboard';
@@ -442,7 +495,8 @@ async function buka(hal, param = {}, o = {}) {
   const aktif = indukHal(hal);
   $$('#nav button[data-hal]').forEach(b => { const on = b.dataset.hal === aktif; b.classList.toggle('aktif', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.title = judulHal(hal) + ' \u00b7 ' + (S.set.nama_aplikasi || 'RaporMu');
-  tutupMenu();
+  tutupMenu(); tutupLainnya(); tandaiNavBawah();
+  const tb = $('.topbar'); if (tb) tb.classList.remove('cari-buka');
   window.scrollTo(0, 0);
   const el = $('#pg-' + hal);
   try { await HAL[hal].r(el, param); }
@@ -468,6 +522,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && S.ui.simpanCepat) { e.preventDefault(); S.ui.simpanCepat(); }
   if (e.key === '\x2f' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$('#vApp').hidden) { e.preventDefault(); $('#cariGlobal').focus(); }
+  if (e.key === 'Escape' && $('#menuLain') && !$('#menuLain').hidden && !tumpukanModal.length) { e.preventDefault(); tutupLainnya(true); }
 });
 window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -477,6 +532,9 @@ Object.assign(AKSI, {
   ulang: () => muatUlang(),
   bukaMenu: () => bukaMenu(),
   tutupMenu: () => tutupMenu(),
+  bukaLainnya: t => { const g = t.dataset.grup || ''; if (!$('#menuLain').hidden && S.ui.grupLain === g) tutupLainnya(true); else bukaLainnya(g); },
+  tutupLainnya: () => tutupLainnya(true),
+  bukaCari: () => { $('.topbar').classList.add('cari-buka'); $('#cariGlobal').focus(); },
   tema() {
     const baru = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = baru; lsSet('erapor_tema', baru);
@@ -494,6 +552,7 @@ Object.assign(AKSI, {
     modal({ judul: 'Lupa password?', ikon: 'key', isi: `<p class="mt0">Demi keamanan data nilai, password tidak bisa dipulihkan sendiri. Minta Super Admin sekolah membuat <b>password sementara<\x2fb> melalui menu <b>Akun Pengguna \u2192 Reset<\x2fb>.<\x2fp>${(window.__AWAL__ && window.__AWAL__.login && window.__AWAL__.login.kontak) ? `<a class="btn btn-lime btn-block mb2" href="${waLink(window.__AWAL__.login.kontak)}" target="_blank" rel="noopener">${ic('whatsapp')} Hubungi Super Admin via WhatsApp<\x2fa>` : ''}<p class="muted sm">Setelah masuk dengan password sementara, Anda akan diminta membuat password baru.<\x2fp>`, kaki: '<button class="btn btn-dark" data-tutup>Mengerti<\x2fbutton>' });
   },
   async keluar() {
+    tutupLainnya();
     if (S.dirty && !(await konfirmasi({ judul: 'Keluar sekarang?', pesan: 'Ada perubahan yang belum disimpan ke server. Draf tetap tersimpan di browser ini.', ya: 'Keluar', bahaya: true }))) return;
     const t = S.token;
     Sesi.hapus();
@@ -503,7 +562,7 @@ Object.assign(AKSI, {
     tampilLogin();
     alertLogin('ok', 'Anda telah keluar. Sampai jumpa!');
   },
-  panduan: () => bukaPanduan()
+  panduan: () => { tutupLainnya(); bukaPanduan(); }
 });
 
 
@@ -637,7 +696,8 @@ function pasangCariGlobal() {
     else if (e.key === 'Escape') { tutup(); }
   });
   box.addEventListener('mousedown', e => { const b = e.target.closest('button[data-i]'); if (b) { e.preventDefault(); pilih(+b.dataset.i); } });
-  inp.addEventListener('blur', () => setTimeout(tutup, 120));
+  inp.addEventListener('blur', () => setTimeout(() => { tutup(); if (!inp.value.trim()) $('.topbar').classList.remove('cari-buka'); }, 120));
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape' && box.hidden) { inp.value = ''; inp.blur(); } });
 }
 
 
