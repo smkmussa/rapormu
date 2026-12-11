@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSI_KLIEN = '2.7.7';
+const VERSI_KLIEN = '2.7.8';
 
 
 
@@ -384,7 +384,7 @@ const HAL = {
   pratinjau: { judul: 'Pratinjau', induk: () => (S.param && S.param.jenis === 'pts' ? 'pts' : S.param && S.param.jenis === 'identitas' ? 'identitas' : 'rapor'), r: (el, p) => hPratinjau(el, p) },
   pts: { judul: 'Rapor Tengah Semester', ikon: 'clipboard-data', r: (el, p) => hPts(el, p) },
   identitas: { judul: 'Identitas Rapor', ikon: 'person-vcard', r: (el, p) => hIdentitas(el, p) },
-  imporsiswa: { judul: 'Wizard Data Siswa', ikon: 'magic', r: (el, p) => hImporSiswa(el, p) },
+  imporsiswa: { judul: 'Impor Data Siswa', induk: 'siswa', r: (el, p) => hImporSiswa(el, p) },
   cetak: { judul: 'Tata Cetak Rapor', ikon: 'printer', sa: true, r: (el, p) => hCetak(el, p) },
   tampilan: { judul: 'Halaman Login', ikon: 'door-open', sa: true, r: el => hTampilan(el) },
   rekap: { judul: 'Pencarian & Rekap', ikon: 'search', r: (el, p) => hRekap(el, p) },
@@ -401,7 +401,7 @@ const indukHal = k => { const i = HAL[k].induk; return (typeof i === 'function' 
 const judulHal = k => { const j = HAL[k].judul; return typeof j === 'function' ? j() : j; };
 const isWali = () => S.waliKelas.length > 0;
 function menuPeran() {
-  if (S.me.isSA) return [['Menu utama', ['dashboard', 'nilai', 'kelasku', 'rapor', 'identitas', 'rekap', 'pts']], ['Data master', ['siswa', 'imporsiswa', 'kelas', 'mapel', 'ekskul']], ['Sistem', ['akun', 'pengaturan', 'cetak', 'tampilan', 'log', 'profil']]];
+  if (S.me.isSA) return [['Menu utama', ['dashboard', 'nilai', 'kelasku', 'rapor', 'identitas', 'rekap', 'pts']], ['Data master', ['siswa', 'kelas', 'mapel', 'ekskul']], ['Sistem', ['akun', 'pengaturan', 'cetak', 'tampilan', 'log', 'profil']]];
   return isWali() ? [['Kelas perwalian', ['dashboard', 'nilai', 'kelasku', 'rapor', 'identitas', 'rekap', 'pts']], ['Akun', ['profil']]] : [['Menu utama', ['dashboard']], ['Akun', ['profil']]];
 }
 const LABEL_BAWAH = { dashboard: 'Dashboard', nilai: () => (S.me.isSA ? 'Input Nilai' : 'Nilai'), kelasku: 'Kelas Saya', rapor: 'Rapor', profil: 'Profil' };
@@ -787,7 +787,7 @@ function batangHtml(label, nilai, maks, sorot) {
 function bukaPanduan() {
   const langkah = S.me && S.me.isSA ? [
     ['gear', 'Lengkapi Pengaturan', 'Isi identitas sekolah, kepala sekolah, logo, tahun ajaran, semester, batas ketuntasan, dan tenggat pengisian.'],
-    ['people', 'Siapkan data master', 'Urutan disarankan: Akun Pengguna (wali kelas) \u2192 Mapel \u2192 Data Siswa (tempel massal) \u2192 Kelas & Anggota (tetapkan wali) \u2192 Mapel per rombel.'],
+    ['people', 'Siapkan data master', 'Urutan disarankan: Akun Pengguna (wali kelas) \u2192 Mapel \u2192 Data Siswa (Impor Excel) \u2192 Kelas & Anggota (tetapkan wali) \u2192 Mapel per rombel.'],
     ['trophy', 'Ekskul & templat CP', 'Daftarkan ekskul aktif dan atur templat kalimat CP Tinggi\x2fRendah dengan token {TP}.'],
     ['pencil-square', 'Input nilai & data wali', 'Isi nilai tiap kelas-mapel di Input Nilai (tempel dari Excel), lalu absensi, ekskul, dan kokurikuler di Data Wali Kelas. Wali kelas dapat merevisi nilai dan menambah catatan.'],
     ['lock', 'Kunci periode', 'Setelah tenggat, kunci periode agar nilai tidak berubah. Anda tetap bisa mengoreksi; setiap perubahan tercatat di log.'],
@@ -1918,7 +1918,7 @@ async function hPratinjau(el, p) {
     $('#pvSt').className = 'pill ' + (d.kosong ? 'p-butter' : 'p-mint');
     $('#pvSt').innerHTML = d.kosong ? `${ic('info-circle')} ${d.kosong} isian kosong` : `${ic('check-circle')} Isian lengkap`;
     $('#pvInfo').innerHTML = d.kosong
-      ? `<div class="al al-info">${ic('info-circle')}<div><b>${d.kosong} isian identitas peserta didik masih kosong<\x2fb> dan dicetak sebagai teks isian kosong. Lengkapi di menu <b>Identitas Rapor \u2192 Data Peserta Didik<\x2fb>, atau data inti di menu Data Siswa.<\x2fdiv><\x2fdiv>`
+      ? `<div class="al al-info">${ic('info-circle')}<div><b>${d.kosong} isian identitas peserta didik masih kosong<\x2fb> dan dicetak sebagai teks isian kosong. ${S.me.isSA ? 'Lengkapi di menu <b>Data Siswa<\x2fb> (Ubah siswa \u2192 Identitas rapor) atau lewat Impor Excel.' : 'Isian dilengkapi Super Admin di menu <b>Data Siswa<\x2fb>.'}<\x2fdiv><\x2fdiv>`
       : `<div class="al al-ok">${ic('patch-check')}<div><b>Semua isian identitas yang dicetak sudah terisi.<\x2fb><\x2fdiv><\x2fdiv>`;
   }
   $('#pvBox').innerHTML = `<iframe class="prev-frame\" id="pvFrame" title="Pratinjau ${jenis}"><\x2fiframe>`;
@@ -1943,7 +1943,6 @@ Object.assign(AKSI, {
 
 const ID_HAL = [['sampul', 'Sampul'], ['sekolah', 'Identitas Sekolah'], ['siswa', 'Identitas Peserta Didik']];
 const identitasHal = () => { const v = lsGet('erapor_identitasHal', null), ok = Array.isArray(v) ? ID_HAL.map(x => x[0]).filter(x => v.indexOf(x) > -1) : []; return ok.length ? ok : ID_HAL.map(x => x[0]); };
-const IDN_LEBAR = { anak_ke: 90, diterima_semester: 110, ijazah_tahun: 90, skhun_tahun: 90, email: 200, email_ortu: 200, email_wali: 200, asal_alamat: 240, alamat_ortu: 260, alamat_wali: 260 };
 async function hIdentitas(el, p) {
   const pilihan = pilihanRapor();
   const id = p.id_kelas || (pilihan.some(k => k.id_kelas === S.ui.kelasIdentitas) ? S.ui.kelasIdentitas : (pilihan[0] || {}).id_kelas);
@@ -1954,17 +1953,15 @@ async function hIdentitas(el, p) {
   if (S.hal !== 'identitas') return;
   const dataK = d.bidang.filter(b => b.jenis === 'data'), tabAwal = p.tab || S.ui.tabIdentitas || 'cetak';
   S.ui.I = {
-    id, d, pilihan, dataK, kotor: false, aturKotor: false, tab: tabAwal === 'atur' && !d.bisaAtur ? 'cetak' : tabAwal, asli: {},
+    id, d, pilihan, dataK, aturKotor: false, tab: tabAwal === 'atur' && d.bisaAtur ? 'atur' : 'cetak',
     baris: d.siswa.map((s, i) => { const o = { id_siswa: s.id_siswa, no: s.no || i + 1, nama: s.nama, nisn: s.nisn }; dataK.forEach(b => { o['d_' + b.k] = String(s.data[b.k] === undefined || s.data[b.k] === null ? '' : s.data[b.k]); }); return o; })
   };
-  S.ui.I.baris.forEach(b => { const a = S.ui.I.asli[b.id_siswa] = {}; dataK.forEach(x => { a[x.k] = b['d_' + x.k]; }); });
   renderIdentitas(el);
 }
 function tandaiIdn() {
   const I = S.ui.I;
   if (!I) return;
-  const bag = (I.kotor ? ['data peserta didik'] : []).concat(I.aturKotor ? ['teks identitas'] : []);
-  tandaiKotor(bag.length ? `Identitas rapor (${bag.join(', ')}) belum disimpan.` : null);
+  tandaiKotor(I.aturKotor ? 'Identitas rapor (teks identitas) belum disimpan.' : null);
 }
 function renderIdentitas(el) {
   const I = S.ui.I, d = I.d;
@@ -1972,12 +1969,11 @@ function renderIdentitas(el) {
     crumb: ['Identitas Rapor', singkat(d.kelas.nama_kelas)], judul: `Identitas rapor: ${h(d.kelas.nama_kelas)}`,
     chips: `<span class="pill p-lav">${d.siswa.length} siswa<\x2fspan><span class="pill p-gray">TA ${h(S.ta)}<\x2fspan>`,
     aksi: `${I.pilihan.length > 1 ? `<select class="in" style="width:auto" id="idnKelas" aria-label="Pilih kelas">${opsi(I.pilihan.map(x => [x.id_kelas, x.nama_kelas]), I.id)}<\x2fselect>` : ''}
-      <div class="tabs" role="tablist">${[['cetak', 'printer', 'Cetak'], ['data', 'person-lines-fill', 'Data Peserta Didik']].concat(d.bisaAtur ? [['atur', 'sliders', 'Atur Tampilan']] : []).map(t => `<button role="tab" class="${I.tab === t[0] ? 'aktif' : ''}" data-aksi="tabIdentitas" data-t="${t[0]}">${ic(t[1])} ${t[2]}<\x2fbutton>`).join('')}<\x2fdiv>`
+      ${d.bisaAtur ? `<div class="tabs" role="tablist">${[['cetak', 'printer', 'Cetak'], ['atur', 'sliders', 'Atur Tampilan']].map(t => `<button role="tab" class="${I.tab === t[0] ? 'aktif' : ''}" data-aksi="tabIdentitas" data-t="${t[0]}">${ic(t[1])} ${t[2]}<\x2fbutton>`).join('')}<\x2fdiv>` : ''}`
   }) + '<div id="idnIsi"><\x2fdiv>';
   const sel = $('#idnKelas', el);
   if (sel) sel.addEventListener('change', () => { buka('identitas', { id_kelas: sel.value, tab: I.tab }).then(() => { const x = $('#idnKelas'); if (x && S.ui.I) x.value = S.ui.I.id; }); });
-  if (I.tab === 'data') renderIdnData();
-  else if (I.tab === 'atur') renderIdnAtur();
+  if (I.tab === 'atur') renderIdnAtur();
   else renderIdnCetak();
 }
 function renderIdnCetak() {
@@ -1987,6 +1983,8 @@ function renderIdnCetak() {
       <div><b>Halaman yang dicetak<\x2fb><div class="row mt2" style="gap:18px;flex-wrap:wrap">${ID_HAL.map(x => `<label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" class="idnHal" value="${x[0]}" ${hal.indexOf(x[0]) > -1 ? 'checked' : ''}> ${x[1]}<\x2flabel>`).join('')}<\x2fdiv>
         <p class="xs muted mt2">Setiap siswa mendapat halaman yang dicentang, berurutan. Pilihan ini diingat di browser ini.<\x2fp><\x2fdiv>
       <button class="btn btn-dark" data-aksi="idnCetakKelas" ${rows.length ? '' : 'disabled'}>${ic('printer')} Cetak satu kelas (${rows.length} siswa)<\x2fbutton><\x2fdiv><\x2fdiv>
+    ${S.me.isSA ? `<div class="al al-info mb3" style="align-items:center">${ic('person-lines-fill')}<div class="grow">Isian identitas peserta didik diisi di <b>Data Siswa<\x2fb>: klik <b>Lengkapi<\x2fb> pada siswa, atau <b>Impor Excel<\x2fb> untuk banyak siswa sekaligus.<\x2fdiv><button class="btn btn-sm btn-out" data-aksi="siswaImpor">${ic('file-earmark-spreadsheet')} Impor Excel<\x2fbutton><\x2fdiv>`
+      : `<div class="al al-info mb3">${ic('person-lines-fill')}<div>Isian identitas peserta didik diisi Super Admin di menu <b>Data Siswa<\x2fb>. Bila ada isian yang kosong atau salah, sampaikan ke Super Admin.<\x2fdiv><\x2fdiv>`}
     <div class="card p0" id="tblIdn"><\x2fdiv>`;
   $$('.idnHal').forEach(c => c.addEventListener('change', () => {
     const v = $$('.idnHal').filter(x => x.checked).map(x => x.value);
@@ -1998,44 +1996,9 @@ function renderIdnCetak() {
       { k: 'no', label: 'No', r: b => `<span class="mono">${b.no}<\x2fspan>` },
       { k: 'nama', label: 'Nama siswa', r: b => `<div class="who">${av(b.nama)}<div><b>${h(b.nama)}<\x2fb><small class="mono">${h(b.nisn || '-')}<\x2fsmall><\x2fdiv><\x2fdiv>` },
       { k: 'isi', label: 'Isian identitas', r: b => `<span class="pill sm ${b.isi >= b.total ? 'p-mint' : 'p-peach'}">${b.isi}\x2f${b.total} terisi<\x2fspan>` },
-      { k: '', label: '', urut: false, r: b => `<button class="btn btn-xs btn-out" data-aksi="idnPratinjau" data-id="${b.id_siswa}">${ic('eye')} Pratinjau<\x2fbutton>` }
+      { k: '', label: '', urut: false, r: b => `<div class="row nowrap" style="gap:6px">${S.me.isSA ? `<button class="btn btn-xs btn-ghost c-vio" data-aksi="siswaForm" data-id="${b.id_siswa}">${ic('pencil')} Lengkapi<\x2fbutton>` : ''}<button class="btn btn-xs btn-out" data-aksi="idnPratinjau" data-id="${b.id_siswa}">${ic('eye')} Pratinjau<\x2fbutton><\x2fdiv>` }
     ]
   }).render();
-}
-const idnPerubahan = () => {
-  const I = S.ui.I, out = [];
-  I.baris.forEach(b => {
-    const a = I.asli[b.id_siswa] || {}, o = {};
-    I.dataK.forEach(x => { const skrg = String(b['d_' + x.k] === undefined || b['d_' + x.k] === null ? '' : b['d_' + x.k]).trim(), dulu = String(a[x.k] === undefined ? '' : a[x.k]).trim(); if (skrg !== dulu) o[x.k] = { dari: dulu, ke: skrg }; });
-    if (Object.keys(o).length) out.push({ id_siswa: b.id_siswa, data: o });
-  });
-  return out;
-};
-const idnJumlahUbah = () => idnPerubahan().reduce((a, b) => a + Object.keys(b.data).length, 0);
-function renderIdnData() {
-  const I = S.ui.I, d = I.d;
-  $('#idnIsi').innerHTML = `<div class="card mb3"><div class="row between" style="align-items:stretch">
-      <div class="al al-info grow" style="max-width:860px">${ic('person-lines-fill')}<div>Isi data identitas tambahan peserta didik. Klik sel lalu ketik, atau tempel dari Excel (<kbd>Ctrl<\x2fkbd>+<kbd>V<\x2fkbd>). <b>Nama, NIS\x2fNISN, tempat &amp; tanggal lahir, jenis kelamin, agama, alamat, dan nama orang tua<\x2fb> diambil dari menu Data Siswa. Hanya sel yang Anda ubah yang disimpan; Log Aktivitas mencatat isian mana yang diubah, tanpa isi datanya.<\x2fdiv><\x2fdiv>
-      <div class="row"><button class="btn btn-out" data-aksi="idnBatal">${ic('arrow-counterclockwise')} Batalkan perubahan<\x2fbutton><button class="btn btn-dark" data-aksi="idnSimpan">${ic('floppy')} Simpan data<\x2fbutton><\x2fdiv><\x2fdiv><\x2fdiv>
-    <div class="card p0"><div class="card-h" style="padding:16px 20px 0"><div><h3>Data identitas peserta didik \u2014 ${h(singkat(d.kelas.nama_kelas))}<\x2fh3><p>${I.dataK.length} isian tambahan \u00b7 tanggal boleh ditulis bebas, mis. 21 Juli 2023<\x2fp><\x2fdiv><span class="pill" id="idnSt"><\x2fspan><\x2fdiv><div id="idnGrid" style="padding:16px 20px 20px"><\x2fdiv><\x2fdiv>`;
-  I.sheet = new Sheet($('#idnGrid'), {
-    ro: false, baris: I.baris,
-    kolom: [
-      { k: 'no', label: 'No', tipe: 'mono', w: 46, stk: true },
-      { k: 'nama', label: 'Nama siswa', tipe: 'ro', w: 210, stk: true, tampil: b => `<span style="font-weight:600">${h(b.nama)}<\x2fspan>` }
-    ].concat(I.dataK.map(x => ({ k: 'd_' + x.k, label: h(x.labelKolom) + (x.tampil ? '' : ' <span class="xs">(tidak dicetak)<\x2fspan>'), labelPendek: x.labelKolom, tipe: 'teks', maks: 300, w: IDN_LEBAR[x.k] || 170 }))),
-    saatUbah: () => { I.kotor = idnJumlahUbah() > 0; tandaiIdn(); statIdn(); },
-    saatTempel: i => toast(ringkasTempel(i), i.galat ? 'warn' : 'ok', 6000)
-  });
-  S.ui.simpanCepat = () => { const b = $('[data-aksi="idnSimpan"]'); if (b) AKSI.idnSimpan(b); };
-  statIdn();
-}
-function statIdn() {
-  const st = $('#idnSt');
-  if (!st) return;
-  const n = idnJumlahUbah();
-  st.className = 'pill ' + (n ? 'p-butter' : 'p-mint');
-  st.innerHTML = n ? `${ic('pencil')} ${n} isian belum disimpan` : `${ic('check-circle-fill')} Tersimpan`;
 }
 async function idnMuatLogo() {
   const I = S.ui.I, kotak = $('#idnLogoPrev'), ket = $('#idnLogoKet');
@@ -2155,34 +2118,10 @@ Object.assign(AKSI, {
   idnPratinjau(t) {
     const I = S.ui.I;
     if (!t.dataset.id) return;
-    if (I.kotor || I.aturKotor) toast('Ada perubahan yang belum disimpan \u2014 pratinjau memakai data yang sudah tersimpan.', 'warn', 6000);
+    if (I.aturKotor) toast('Ada perubahan yang belum disimpan \u2014 pratinjau memakai data yang sudah tersimpan.', 'warn', 6000);
     buka('pratinjau', { jenis: 'identitas', id_kelas: I.id, id_siswa: t.dataset.id });
   },
   async idnCetakKelas(t) { await proses(t, async () => { try { cetakHtml((await Api.ambil('buatRaporPdf', S.ui.I.id, null, { format: 'html', jenis: 'identitas', halaman: identitasHal() })).html); } catch (e) { galat(e); } }, 'Menyusun halaman\u2026'); },
-  async idnSimpan(t) {
-    const I = S.ui.I, g = I.sheet ? I.sheet.galat() : [];
-    if (g.length) { toast(`${g.length} sel bertanda merah perlu diperbaiki.`, 'warn'); return I.sheet.fokusGalat(); }
-    const baris = idnPerubahan();
-    if (!baris.length) { toast('Belum ada perubahan untuk disimpan.', 'info'); return; }
-    await proses(t, async () => {
-      try {
-        const r = await Api.panggil('simpanIdentitas', I.id, baris);
-        if (!r.ok) {
-          if (r.kode === 'KONFLIK') { if (await konfirmasi({ judul: 'Data telah diubah pengguna lain', pesan: h(r.pesan), ya: 'Muat ulang' })) { tandaiKotor(null); muatUlang(); } return; }
-          throw new ApiGalat(r);
-        }
-        I.baris.forEach(b => { const a = I.asli[b.id_siswa] = I.asli[b.id_siswa] || {}; I.dataK.forEach(x => { const v = String(b['d_' + x.k] || '').trim(); b['d_' + x.k] = v; a[x.k] = v; }); });
-        I.kotor = false; tandaiIdn(); statIdn(); Cache.hapus('ihtml_'); toast(r.pesan);
-      } catch (e) { galat(e); }
-    }, 'Menyimpan\u2026');
-  },
-  async idnBatal() {
-    const I = S.ui.I;
-    if (!I.kotor) { toast('Tidak ada perubahan untuk dibatalkan.', 'info'); return; }
-    if (!(await konfirmasi({ judul: 'Batalkan semua perubahan?', pesan: 'Isian di tabel dikembalikan ke data yang tersimpan.', ya: 'Batalkan' }))) return;
-    I.baris.forEach(b => { const a = I.asli[b.id_siswa] || {}; I.dataK.forEach(x => { b['d_' + x.k] = a[x.k] === undefined ? '' : String(a[x.k]); }); });
-    I.kotor = false; tandaiIdn(); renderIdnData();
-  },
   idnLogoUnggah() {
     if (S.ui.I.aturKotor) { toast('Simpan pengaturan dulu sebelum mengunggah logo, agar perubahan teks tidak hilang.', 'warn', 6000); return; }
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image\x2fpng,image\x2fjpeg';
@@ -2241,18 +2180,30 @@ const DPK_KOLOM = {
   telepon: ['TELEPON', 'TELP'], hp: ['HP', 'NOHP', 'NOMORHP'], email: ['EMAIL'], skhun: ['SKHUN'],
   nama_ayah: ['DATAAYAHNAMA', 'NAMAAYAH'], kerja_ayah: ['DATAAYAHPEKERJAAN', 'PEKERJAANAYAH'], nama_ibu: ['DATAIBUNAMA', 'NAMAIBU', 'NAMAIBUKANDUNG'], kerja_ibu: ['DATAIBUPEKERJAAN', 'PEKERJAANIBU'],
   nama_wali: ['DATAWALINAMA', 'NAMAWALI'], kerja_wali: ['DATAWALIPEKERJAAN', 'PEKERJAANWALI'],
-  rombel: ['ROMBELSAATINI', 'ROMBEL', 'ROMBONGANBELAJAR', 'KELAS'], ijazah_nomor: ['NOSERIIJAZAH', 'NOMORSERIIJAZAH'], asal_nama: ['SEKOLAHASAL'], anak_ke: ['ANAKKEBERAPA', 'ANAKKE']
+  rombel: ['ROMBELSAATINI', 'ROMBEL', 'ROMBONGANBELAJAR', 'KELAS'], ijazah_nomor: ['NOSERIIJAZAH', 'NOMORSERIIJAZAH'], asal_nama: ['SEKOLAHASAL'], anak_ke: ['ANAKKEBERAPA', 'ANAKKE'],
+  nama_orang_tua_rapor: ['NAMAORANGTUADIRAPOR', 'NAMAORTUDIRAPOR', 'NAMAORANGTUARAPOR'], status_keluarga: ['STATUSDALAMKELUARGA', 'STATUSKELUARGA'],
+  diterima_kelas: ['DITERIMADIKELAS', 'DITERIMAKELAS'], diterima_tanggal: ['DITERIMATANGGAL', 'DITERIMAPADATANGGAL', 'TANGGALDITERIMA'], diterima_semester: ['DITERIMASEMESTER', 'DITERIMAPADASEMESTER', 'SEMESTERDITERIMA'],
+  asal_alamat: ['ALAMATSEKOLAHASAL'], ijazah_tahun: ['TAHUNIJAZAH'], skhun_tahun: ['TAHUNSKHUN'], alamat_ortu: ['ALAMATORANGTUA', 'ALAMATORTU'],
+  telp_ortu: ['TELEPONORANGTUA', 'TELPORANGTUA', 'HPORANGTUA', 'TELEPONORTU'], email_ortu: ['EMAILORANGTUA', 'EMAILORTU'], alamat_wali: ['ALAMATWALI'], telp_wali: ['TELEPONWALI', 'TELPWALI', 'HPWALI'], email_wali: ['EMAILWALI']
 };
-const DPK_INTI = [['nama_lengkap', 'Nama'], ['nis', 'NIS (NIPD)'], ['jenis_kelamin', 'Jenis kelamin'], ['tempat_lahir', 'Tempat lahir'], ['tanggal_lahir', 'Tanggal lahir'], ['agama', 'Agama'], ['alamat', 'Alamat'], ['nama_ayah', 'Nama ayah'], ['nama_ibu', 'Nama ibu']];
-const DPK_IDN = [['anak_ke', 'Anak ke-', ['anak_ke']], ['telp', 'Nomor telepon/HP', ['hp', 'telepon']], ['email', 'Email', ['email']], ['asal_nama', 'Sekolah asal', ['asal_nama']], ['skhun_nomor', 'Nomor SKHUN', ['skhun']],
-  ['ijazah_nomor', 'Nomor seri ijazah', ['ijazah_nomor']], ['kerja_ayah', 'Pekerjaan ayah', ['kerja_ayah']], ['kerja_ibu', 'Pekerjaan ibu', ['kerja_ibu']], ['nama_wali', 'Nama wali', ['nama_wali']], ['kerja_wali', 'Pekerjaan wali', ['kerja_wali']]];
+const DPK_INTI = [['nama_lengkap', 'Nama'], ['nis', 'NIS (NIPD)'], ['jenis_kelamin', 'Jenis kelamin'], ['tempat_lahir', 'Tempat lahir'], ['tanggal_lahir', 'Tanggal lahir'], ['agama', 'Agama'], ['alamat', 'Alamat'], ['nama_ayah', 'Nama ayah'], ['nama_ibu', 'Nama ibu'], ['nama_orang_tua_rapor', 'Nama orang tua di rapor']];
+const DPK_IDN = [['anak_ke', 'Anak ke', ['anak_ke']], ['status_keluarga', 'Status dalam keluarga', ['status_keluarga']], ['telp', 'Telepon\x2fHP siswa', ['hp', 'telepon']], ['email', 'Email siswa', ['email']],
+  ['diterima_kelas', 'Diterima di kelas', ['diterima_kelas']], ['diterima_tanggal', 'Diterima tanggal', ['diterima_tanggal']], ['diterima_semester', 'Diterima semester', ['diterima_semester']],
+  ['asal_nama', 'Sekolah asal', ['asal_nama']], ['asal_alamat', 'Alamat sekolah asal', ['asal_alamat']], ['ijazah_tahun', 'Tahun ijazah', ['ijazah_tahun']], ['ijazah_nomor', 'Nomor seri ijazah', ['ijazah_nomor']],
+  ['skhun_tahun', 'Tahun SKHUN', ['skhun_tahun']], ['skhun_nomor', 'Nomor SKHUN', ['skhun']], ['alamat_ortu', 'Alamat orang tua', ['alamat_ortu']], ['telp_ortu', 'Telepon orang tua', ['telp_ortu']],
+  ['email_ortu', 'Email orang tua', ['email_ortu']], ['kerja_ayah', 'Pekerjaan ayah', ['kerja_ayah']], ['kerja_ibu', 'Pekerjaan ibu', ['kerja_ibu']], ['nama_wali', 'Nama wali', ['nama_wali']],
+  ['alamat_wali', 'Alamat wali', ['alamat_wali']], ['telp_wali', 'Telepon wali', ['telp_wali']], ['email_wali', 'Email wali', ['email_wali']], ['kerja_wali', 'Pekerjaan wali', ['kerja_wali']]];
 const DPK_ALAMAT = [['rt', 'RT/RW'], ['dusun', 'Dusun'], ['kelurahan', 'Kelurahan'], ['kecamatan', 'Kecamatan'], ['kodepos', 'Kode pos']];
 const DPK_AGAMA = { ISLAM: 'Islam', KRISTEN: 'Kristen', PROTESTAN: 'Kristen', KRISTENPROTESTAN: 'Kristen', KATOLIK: 'Katolik', KATHOLIK: 'Katolik', KRISTENKATOLIK: 'Katolik', HINDU: 'Hindu', BUDHA: 'Buddha', BUDDHA: 'Buddha', KONGHUCU: 'Konghucu', KHONGHUCU: 'Konghucu', KONGHUCHU: 'Konghucu' };
 const DPK_BULAN = { JANUARI: 1, FEBRUARI: 2, MARET: 3, APRIL: 4, MEI: 5, JUNI: 6, JULI: 7, AGUSTUS: 8, SEPTEMBER: 9, OKTOBER: 10, NOVEMBER: 11, DESEMBER: 12 };
-const DPK_TEMPLAT = ['No', 'Nama', 'NIPD', 'Jenis Kelamin', 'NISN', 'Tempat Lahir', 'Tanggal Lahir', 'NIK', 'Agama', 'Alamat', 'RT', 'RW', 'Dusun', 'Kelurahan', 'Kecamatan', 'Kode Pos',
-  'Jenis Tinggal', 'Alat Transportasi', 'Telepon', 'HP', 'E-Mail', 'SKHUN', 'Penerima KPS', 'No. KPS', ['Data Ayah'], ['Data Ibu'], ['Data Wali'], 'Rombel Saat Ini', 'No Peserta Ujian Nasional',
-  'No Seri Ijazah', 'Penerima KIP', 'Nomor KIP', 'Nama di KIP', 'Nomor KKS', 'No Registrasi Akta Lahir', 'Bank', 'Nomor Rekening Bank', 'Rekening Atas Nama', 'Layak PIP (usulan dari sekolah)',
-  'Alasan Layak PIP', 'Kebutuhan Khusus', 'Sekolah Asal', 'Anak ke-berapa', 'Lintang', 'Bujur', 'No KK', 'Berat Badan', 'Tinggi Badan', 'Lingkar Kepala', 'Jml. Saudara\nKandung', 'Jarak Rumah\nke Sekolah (KM)'];
+const TPL_DAPODIK = ['Rombel Saat Ini', 'Nama', 'NIPD', 'JK', 'NISN', 'Tempat Lahir', 'Tanggal Lahir', 'NIK', 'Agama', 'Alamat', 'RT', 'RW', 'Dusun', 'Kelurahan', 'Kecamatan', 'Kode Pos',
+  'Jenis Tinggal', 'Alat Transportasi', 'Telepon', 'HP', 'E-Mail', 'SKHUN', 'Penerima KPS', 'No. KPS', 'Nama Ayah', 'Tahun Lahir Ayah', 'Jenjang Pendidikan Ayah', 'Pekerjaan Ayah', 'Penghasilan Ayah', 'NIK Ayah',
+  'Nama Ibu', 'Tahun Lahir Ibu', 'Jenjang Pendidikan Ibu', 'Pekerjaan Ibu', 'Penghasilan Ibu', 'NIK Ibu', 'Nama Wali', 'Tahun Lahir Wali', 'Jenjang Pendidikan Wali', 'Pekerjaan Wali', 'Penghasilan Wali', 'NIK Wali',
+  'No Peserta Ujian Nasional', 'No Seri Ijazah', 'Penerima KIP', 'Nomor KIP', 'Nama di KIP', 'Nomor KKS', 'No Registrasi Akta Lahir', 'Bank', 'Nomor Rekening Bank', 'Rekening Atas Nama',
+  'Layak PIP (usulan dari sekolah)', 'Alasan Layak PIP', 'Kebutuhan Khusus', 'Sekolah Asal', 'Anak ke-berapa', 'Lintang', 'Bujur', 'No KK', 'Berat Badan', 'Tinggi Badan', 'Lingkar Kepala',
+  'Jml. Saudara\nKandung', 'Jarak Rumah\nke Sekolah (KM)'];
+const TPL_RAPOR = ['Nama Orang Tua di Rapor', 'Status dalam Keluarga', 'Diterima di Kelas', 'Diterima Tanggal', 'Diterima Semester', 'Alamat Sekolah Asal', 'Tahun Ijazah', 'Tahun SKHUN',
+  'Alamat Orang Tua', 'Telepon Orang Tua', 'Email Orang Tua', 'Alamat Wali', 'Telepon Wali', 'Email Wali'];
 const DPK_SUB = ['Nama', 'Tahun Lahir', 'Jenjang Pendidikan', 'Pekerjaan', 'Penghasilan', 'NIK'];
 const dpkHuruf = i => { let x = ''; for (i++; i; i = Math.floor((i - 1) / 26)) x = String.fromCharCode(65 + ((i - 1) % 26)) + x; return x; };
 const dpkTeks = v => (v == null || typeof v === 'object' ? '' : String(v).replace(/^'/, '').trim());
@@ -2266,81 +2217,91 @@ function dpkTanggal(v) {
   if ((m = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(t)) && DPK_BULAN[m[2].toUpperCase()]) return `${m[3]}-${String(DPK_BULAN[m[2].toUpperCase()]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   return t;
 }
-function bacaDapodik(sheets) {
-  for (const sh of sheets) {
-    for (let r = 0; r <= Math.min(sh.maxR, 25); r++) {
-      const atas = sh.sel[r] || {}, kN = Object.keys(atas).find(c => normM(atas[c]) === 'NISN');
-      if (kN === undefined) continue;
-      const bawah = sh.sel[r + 1] || {};
-      const adaSub = Object.keys(bawah).length > 0 && dpkTeks(bawah[kN]) === '' && !Object.values(bawah).some(x => typeof x === 'number');
-      const label = {};
-      let grup = '';
-      for (let c = 0; c <= sh.maxC; c++) {
-        const a = dpkTeks(atas[c]), b = adaSub ? dpkTeks(bawah[c]) : '';
-        if (a) grup = a;
-        label[c] = b ? (a || grup) + ' ' + b : a;
-      }
-      const kol = {};
-      Object.keys(DPK_KOLOM).forEach(k => { for (let c = 0; c <= sh.maxC; c++) if (label[c] && DPK_KOLOM[k].indexOf(normM(label[c])) > -1) { kol[k] = c; break; } });
-      if (kol.nama_lengkap === undefined) throw new Error('Kolom "Nama" tidak ditemukan di samping kolom NISN (sheet ' + sh.nama + ').');
-      const data = [];
-      for (let rr = r + (adaSub ? 2 : 1); rr <= sh.maxR; rr++) {
-        const x = sh.sel[rr];
-        if (x && Object.values(x).some(v => dpkTeks(v) !== '')) data.push({ baris: rr + 1, x });
-      }
-      return { sheet: sh.nama, barisJudul: r + 1, label, kol, data };
+function bacaDapodikLembar(sh) {
+  for (let r = 0; r <= Math.min(sh.maxR, 25); r++) {
+    const atas = sh.sel[r] || {}, kN = Object.keys(atas).find(c => normM(atas[c]) === 'NISN');
+    if (kN === undefined) continue;
+    const bawah = sh.sel[r + 1] || {}, isiBawah = Object.values(bawah), subN = DPK_SUB.map(x => normM(x));
+    const adaSub = dpkTeks(bawah[kN]) === '' && !isiBawah.some(x => typeof x === 'number') && isiBawah.some(x => subN.indexOf(normM(x)) > -1);
+    const label = {};
+    let grup = '';
+    for (let c = 0; c <= sh.maxC; c++) {
+      const a = dpkTeks(atas[c]), b = adaSub ? dpkTeks(bawah[c]) : '';
+      if (a) grup = a;
+      label[c] = b ? (a || grup) + ' ' + b : a;
     }
+    const kol = {};
+    Object.keys(DPK_KOLOM).forEach(k => { for (let c = 0; c <= sh.maxC; c++) if (label[c] && DPK_KOLOM[k].indexOf(normM(label[c])) > -1) { kol[k] = c; break; } });
+    if (kol.nama_lengkap === undefined) throw new Error('Kolom "Nama" tidak ditemukan di samping kolom NISN (sheet ' + sh.nama + ').');
+    const data = [];
+    for (let rr = r + (adaSub ? 2 : 1); rr <= sh.maxR; rr++) {
+      const x = sh.sel[rr];
+      if (x && Object.values(x).some(v => dpkTeks(v) !== '')) data.push({ baris: rr + 1, lembar: sh.nama, x, kol });
+    }
+    return { sheet: sh.nama, barisJudul: r + 1, label, kol, data };
   }
-  throw new Error('Kolom NISN tidak ditemukan. Pastikan berkas adalah ekspor "Daftar Peserta Didik" dari Dapodik atau templat dari wizard ini.');
+  return null;
 }
+function bacaDapodik(sheets) {
+  const semua = sheets.map(bacaDapodikLembar).filter(Boolean);
+  if (!semua.length) throw new Error('Kolom NISN tidak ditemukan. Pastikan berkas adalah templat impor data siswa atau ekspor "Daftar Peserta Didik" dari Dapodik.');
+  const berisi = semua.filter(l => l.data.length), lembar = berisi.length ? berisi : semua.slice(0, 1), kol = {}, asal = {};
+  lembar.forEach(l => Object.keys(l.kol).forEach(k => { if (kol[k] === undefined) { kol[k] = l.kol[k]; asal[k] = { sheet: l.sheet, c: l.kol[k], label: l.label[l.kol[k]] }; } }));
+  return { lembar, sheet: lembar.map(l => l.sheet).join(', '), barisJudul: lembar[0].barisJudul, label: lembar[0].label, kol, asal, data: [].concat(...lembar.map(l => l.data)) };
+}
+const dpkAwalan = (v, pola, awal) => (!v ? '' : pola.test(v) ? v : awal + v);
 function dpkBaris(W) {
-  const o = W.opsi, kol = W.berkas.kol, nol = v => !v || /^0+$/.test(v);
+  const o = W.opsi, nol = v => !v || /^0+$/.test(v);
   return W.berkas.data.map(d => {
-    const g = k => (kol[k] === undefined ? '' : d.x[kol[k]]), t = k => dpkTeks(g(k));
+    const kol = d.kol || W.berkas.kol, g = k => (kol[k] === undefined ? '' : d.x[kol[k]]), t = k => dpkTeks(g(k));
     const rtRw = [nol(t('rt')) ? '' : 'RT ' + t('rt'), nol(t('rw')) ? '' : 'RW ' + t('rw')].filter(Boolean).join('\x2f');
-    const alamat = [t('alamat'), o.alamat.rt ? rtRw : '', o.alamat.dusun && t('dusun') ? 'Dusun ' + t('dusun') : '', o.alamat.kelurahan && t('kelurahan') ? 'Kel. ' + t('kelurahan') : '',
-      o.alamat.kecamatan && t('kecamatan') ? 'Kec. ' + t('kecamatan') : '', o.alamat.kodepos ? t('kodepos') : ''].filter(Boolean).join(', ');
+    const alamat = [t('alamat'), o.alamat.rt ? rtRw : '', o.alamat.dusun ? dpkAwalan(t('dusun'), /^(dusun|dsn|kp|kampung)\b/i, 'Dusun ') : '', o.alamat.kelurahan ? dpkAwalan(t('kelurahan'), /^(desa|kel(urahan)?|ds)\b/i, 'Kel. ') : '',
+      o.alamat.kecamatan ? dpkAwalan(t('kecamatan'), /^kec(amatan)?\b/i, 'Kec. ') : '', o.alamat.kodepos ? t('kodepos') : ''].filter(Boolean).join(', ');
     return {
-      baris: d.baris, nisn: typeof g('nisn') === 'number' ? String(Math.round(g('nisn'))).padStart(10, '0') : t('nisn').replace(/\s/g, ''),
+      baris: d.baris, lembar: d.lembar || '', nisn: typeof g('nisn') === 'number' ? String(Math.round(g('nisn'))).padStart(10, '0') : t('nisn').replace(/\s/g, ''),
       nama_lengkap: t('nama_lengkap'), nis: t('nis'), jenis_kelamin: t('jenis_kelamin').toUpperCase().charAt(0), tempat_lahir: t('tempat_lahir'), tanggal_lahir: dpkTanggal(g('tanggal_lahir')),
-      agama: DPK_AGAMA[normM(t('agama'))] || t('agama'), alamat, nama_ayah: t('nama_ayah'), nama_ibu: t('nama_ibu'), rombel: t('rombel'),
-      idn: { anak_ke: t('anak_ke'), telp: t('hp') || t('telepon'), email: t('email'), asal_nama: t('asal_nama'), skhun_nomor: t('skhun'), ijazah_nomor: t('ijazah_nomor'),
-        kerja_ayah: t('kerja_ayah'), kerja_ibu: t('kerja_ibu'), nama_wali: t('nama_wali'), kerja_wali: t('kerja_wali') }
+      agama: DPK_AGAMA[normM(t('agama'))] || t('agama'), alamat, nama_ayah: t('nama_ayah'), nama_ibu: t('nama_ibu'), nama_orang_tua_rapor: t('nama_orang_tua_rapor'), rombel: t('rombel'),
+      idn: Object.fromEntries(DPK_IDN.map(x => [x[0], x[0] === 'diterima_tanggal' ? dpkTanggal(g('diterima_tanggal')) : x[2].map(t).find(Boolean) || '']))
     };
   });
 }
 function dpkRombel(W) {
   const n = {};
-  W.berkas.data.forEach(d => { const r = W.berkas.kol.rombel === undefined ? '' : dpkTeks(d.x[W.berkas.kol.rombel]); if (r) n[r] = (n[r] || 0) + 1; });
+  W.berkas.data.forEach(d => { const kol = d.kol || W.berkas.kol, r = kol.rombel === undefined ? '' : dpkTeks(d.x[kol.rombel]); if (r) n[r] = (n[r] || 0) + 1; });
   return Object.keys(n).sort((a, b) => a.localeCompare(b, 'id', { numeric: true })).map(r => ({ rombel: r, n: n[r] }));
 }
-const dpkCocokKelas = r => { const n = normM(namaKelasAngka(r)), k = (S.kelas || []).find(x => normM(x.nama_kelas) === n || normM(singkat(x.nama_kelas)) === n); return k ? k.id_kelas : ''; };
+const dpkCocokKelas = r => {
+  const cari = n => (S.kelas || []).find(x => normM(x.nama_kelas) === n || normM(singkat(x.nama_kelas)) === n);
+  const k = cari(normM(namaKelasAngka(r))) || cari(normM(String(r || '').trim().replace(/^(XII|XI|X)(?=[A-Za-z])/i, m => ROMAWI_TINGKAT[m.toUpperCase()])));
+  return k ? k.id_kelas : '';
+};
 const wzOpsiServer = W => ({ perbarui: W.opsi.perbarui, kosongTimpa: W.opsi.kosongTimpa, urutAbjad: W.opsi.urutAbjad, bidang: W.opsi.bidang, identitas: W.opsi.identitas,
   kelas: Object.fromEntries(Object.entries(W.opsi.kelas).filter(x => x[1])), namaBerkas: W.berkas.nama });
 
 async function hImporSiswa(el) {
-  if (!S.me.isSA) { el.innerHTML = ph({ crumb: ['Wizard Data Siswa'], judul: 'Wizard data siswa' }) + `<div class="card">${kosong('Khusus Super Admin', 'Menu ini hanya untuk Super Admin.', '', 'lock')}<\x2fdiv>`; return; }
-  if (!S.ui.W) S.ui.W = { langkah: 1 };
+  if (!S.me.isSA) { el.innerHTML = ph({ crumb: ['Data Siswa', 'Impor Excel'], judul: 'Impor data siswa' }) + `<div class="card">${kosong('Khusus Super Admin', 'Menu ini hanya untuk Super Admin.', '', 'lock')}<\x2fdiv>`; return; }
+  if (!S.ui.W || !S.ui.W.langkah) S.ui.W = { langkah: 1 };
   renderImporSiswa(el);
 }
 function renderImporSiswa(el) {
   el = el || $('#pg-imporsiswa');
   const W = S.ui.W, langkah = [['Unggah berkas', 'cloud-arrow-up'], ['Atur impor', 'sliders'], ['Periksa', 'clipboard-check'], ['Selesai', 'check2-circle']];
-  el.innerHTML = ph({ crumb: ['Data master', 'Wizard Data Siswa'], judul: 'Wizard data siswa', sub: 'Impor dan perbarui data siswa dari ekspor Dapodik (Daftar Peserta Didik) dalam empat langkah. Tidak ada yang disimpan sebelum langkah terakhir.' }) +
+  el.innerHTML = ph({ crumb: ['Data Siswa', 'Impor Excel'], judul: 'Impor data siswa dari Excel', sub: 'Data pokok dan identitas rapor dari satu berkas: templat aplikasi (sheet 10, 11, 12) atau ekspor Dapodik \u201cDaftar Peserta Didik\u201d. Tidak ada yang disimpan sebelum langkah terakhir.',
+    aksi: `<button class="btn btn-out" data-aksi="buka" data-hal="siswa">${ic('arrow-left')} Kembali ke Data Siswa<\x2fbutton>` }) +
     `<div class="card mb3"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${langkah.map((x, i) => { const n = i + 1; return `<span class="pill ${n < W.langkah ? 'p-mint' : n === W.langkah ? 'p-lav' : 'p-gray'}">${ic(n < W.langkah ? 'check-circle-fill' : x[1])} ${n}. ${x[0]}<\x2fspan>`; }).join(`<span class="muted">${ic('chevron-right')}<\x2fspan>`)}<\x2fdiv><\x2fdiv><div id="wzIsi"><\x2fdiv>`;
   if (W.langkah === 2) wzLangkah2(); else if (W.langkah === 3) wzLangkah3(); else if (W.langkah === 4) wzLangkah4(); else wzLangkah1();
 }
 function wzLangkah1() {
   $('#wzIsi').innerHTML = `<div class="g c2">
     <div class="card"><h3 class="mb2">Unggah berkas Excel<\x2fh3>
-      <label class="dz" id="wzDz"><input type="file" id="wzFile" accept=".xlsx,.xlsm" hidden>${ic('cloud-arrow-up')}<b>Pilih atau seret berkas Excel (.xlsx) ke sini<\x2fb><span class="xs muted">Ekspor Dapodik \u201cDaftar Peserta Didik\u201d atau templat dari wizard ini<\x2fspan><\x2flabel>
+      <label class="dz" id="wzDz"><input type="file" id="wzFile" accept=".xlsx,.xlsm" hidden>${ic('cloud-arrow-up')}<b>Pilih atau seret berkas Excel (.xlsx) ke sini<\x2fb><span class="xs muted">Templat impor data siswa (semua sheet dibaca) atau ekspor Dapodik \u201cDaftar Peserta Didik\u201d<\x2fspan><\x2flabel>
       <div id="wzGalat" class="mt2"><\x2fdiv><\x2fdiv>
     <div class="card"><h3 class="mb2">Cara memakai<\x2fh3><ol class="sm" style="padding-left:18px;line-height:1.75;margin:0">
-      <li>Di <b>Dapodik<\x2fb>, unduh daftar peserta didik dalam format Excel (.xlsx), atau isi templat di bawah.<\x2fli>
-      <li>Unggah berkasnya di sini. Kolom dikenali otomatis dari judulnya; kolom lain di berkas diabaikan.<\x2fli>
+      <li><b>Unduh templat<\x2fb>: sheet 10, 11, 12 berisi kolom format Dapodik, ditambah kolom identitas rapor di ujung kanan. Isi, atau tempel data dari Dapodik. Ekspor Dapodik juga bisa langsung diunggah.<\x2fli>
+      <li>Unggah berkasnya di sini. Semua sheet dibaca dan kolom dikenali dari judulnya. Kolom yang tidak dipakai rapor (NIK, No KK, rekening, KIP, dll.) diabaikan dan tidak disimpan.<\x2fli>
       <li>Pilih data yang diisi dan kelas tujuan, lalu <b>Periksa data<\x2fb>. Belum ada yang disimpan.<\x2fli>
       <li>Tinjau hasil pemeriksaan per siswa, lalu <b>Simpan<\x2fb>.<\x2fli><\x2fol>
-      <button class="btn btn-out mt3" data-aksi="wzTemplat">${ic('download')} Unduh templat (format Dapodik)<\x2fbutton><\x2fdiv><\x2fdiv>`;
+      <button class="btn btn-out mt3" data-aksi="wzTemplat">${ic('download')} Unduh templat (sheet 10, 11, 12)<\x2fbutton><\x2fdiv><\x2fdiv>`;
   const dz = $('#wzDz'), inp = $('#wzFile');
   inp.addEventListener('change', () => { if (inp.files[0]) wzMuat(inp.files[0]); });
   dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
@@ -2364,13 +2325,16 @@ async function wzMuat(f) {
 }
 function wzLangkah2() {
   const W = S.ui.W, b = W.berkas, o = W.opsi, ada = k => b.kol[k] !== undefined, rombel = dpkRombel(W);
-  const asal = k => (ada(k) ? `<span class="xs muted">kolom ${dpkHuruf(b.kol[k])} \u00b7 ${h(b.label[b.kol[k]])}<\x2fspan>` : '<span class="xs c-warn">tidak ada di berkas<\x2fspan>');
+  const asal = k => (ada(k) ? `<span class="xs muted">kolom ${dpkHuruf(b.asal[k].c)} \u00b7 ${h(b.asal[k].label)}<\x2fspan>` : '<span class="xs c-warn">tidak ada di berkas<\x2fspan>');
+  const idnAda = DPK_IDN.filter(x => x[2].some(ada)), idnTiada = DPK_IDN.filter(x => !x[2].some(ada));
+  const infoLembar = b.lembar.length > 1 ? `${b.lembar.length} sheet: ${b.lembar.map(l => `\u201c${h(l.sheet)}\u201d (${l.data.length})`).join(', ')}` : `Sheet \u201c${h(b.sheet)}\u201d`;
   const cek = (grup, k, label, sumber) => { const ok = sumber.some(ada); return `<label class="row" style="gap:8px;align-items:flex-start;padding:3px 0"><input type="checkbox" class="wzCek" data-grup="${grup}" value="${k}" ${ok && o[grup].indexOf(k) > -1 ? 'checked' : ''} ${ok ? '' : 'disabled'}><span><b>${label}<\x2fb> ${asal(sumber.find(ada) || sumber[0])}<\x2fspan><\x2flabel>`; };
-  $('#wzIsi').innerHTML = `<div class="card mb3"><div class="row between" style="flex-wrap:wrap;gap:10px;align-items:center"><div><b>${h(b.nama)}<\x2fb><div class="xs muted">Sheet \u201c${h(b.sheet)}\u201d \u00b7 judul kolom di baris ${b.barisJudul} \u00b7 <b>${b.data.length} baris data<\x2fb> \u00b7 NISN dari kolom ${dpkHuruf(b.kol.nisn)} dipakai mencocokkan siswa yang sudah ada<\x2fdiv><\x2fdiv><button class="btn btn-out btn-sm" data-aksi="wzUlang">${ic('arrow-counterclockwise')} Ganti berkas<\x2fbutton><\x2fdiv><\x2fdiv>
+  $('#wzIsi').innerHTML = `<div class="card mb3"><div class="row between" style="flex-wrap:wrap;gap:10px;align-items:center"><div><b>${h(b.nama)}<\x2fb><div class="xs muted">${infoLembar} \u00b7 judul kolom di baris ${b.barisJudul} \u00b7 <b>${b.data.length} baris data<\x2fb> \u00b7 NISN dari kolom ${dpkHuruf(b.kol.nisn)} dipakai mencocokkan siswa yang sudah ada<\x2fdiv><\x2fdiv><button class="btn btn-out btn-sm" data-aksi="wzUlang">${ic('arrow-counterclockwise')} Ganti berkas<\x2fbutton><\x2fdiv><\x2fdiv>
     <div class="g c2">
       <div class="card"><h3 class="mb2">Data siswa<\x2fh3>${DPK_INTI.map(x => cek('bidang', x[0], x[1], [x[0]])).join('')}
         ${ada('alamat') ? `<div class="mt2"><div class="xs muted mb1">Susun alamat dari kolom Alamat ditambah:<\x2fdiv><div class="row" style="gap:12px;flex-wrap:wrap">${DPK_ALAMAT.map(x => `<label class="row" style="gap:6px"><input type="checkbox" class="wzAlamat" value="${x[0]}" ${o.alamat[x[0]] ? 'checked' : ''} ${(x[0] === 'rt' ? ['rt', 'rw'] : [x[0]]).some(ada) ? '' : 'disabled'}> ${x[1]}<\x2flabel>`).join('')}<\x2fdiv><div class="xs mt1">Contoh baris pertama: <b id="wzContohAlamat">${h(dpkBaris(W)[0].alamat || '-')}<\x2fb><\x2fdiv><\x2fdiv>` : ''}<\x2fdiv>
-      <div class="card"><h3 class="mb2">Data identitas rapor<\x2fh3><p class="xs muted mb2">Mengisi menu Identitas Rapor \u2192 Data Peserta Didik.<\x2fp>${DPK_IDN.map(x => cek('identitas', x[0], x[1], x[2])).join('')}<\x2fdiv><\x2fdiv>
+      <div class="card"><h3 class="mb2">Identitas rapor<\x2fh3><p class="xs muted mb2">Disimpan di Data Siswa dan dicetak di halaman Identitas Peserta Didik.<\x2fp>${idnAda.map(x => cek('identitas', x[0], x[1], x[2])).join('') || '<p class="xs muted">Berkas tidak punya kolom identitas rapor.<\x2fp>'}
+        ${idnTiada.length ? `<p class="xs muted mt2 mb0"><span class="c-warn">Tidak ada di berkas:<\x2fspan> ${idnTiada.map(x => h(x[1])).join(', ')}.<\x2fp>` : ''}<\x2fdiv><\x2fdiv>
     <div class="g c2 mt3">
       <div class="card"><h3 class="mb2">Siswa yang sudah ada (NISN sama)<\x2fh3>
         <label class="row" style="gap:8px"><input type="radio" name="wzPerbarui" value="1" ${o.perbarui ? 'checked' : ''}> Perbarui datanya dengan isi berkas<\x2flabel>
@@ -2399,10 +2363,12 @@ function wzBacaOpsi() {
 }
 const WZ_STATUS = { baru: ['Baru', 'p-mint'], ubah: ['Diperbarui', 'p-lav'], sama: ['Tanpa perubahan', 'p-gray'], lewati: ['Dilewati', 'p-gray'], galat: ['Galat', 'p-danger'] };
 function wzTabel(d) {
-  const W = S.ui.W, data = d.baris.filter(x => !W.filter || W.filter === 'semua' || x.status === W.filter);
+  const W = S.ui.W, banyak = !!(W.berkas && W.berkas.lembar && W.berkas.lembar.length > 1);
+  d.baris.forEach((x, i) => { if (x._i === undefined) x._i = i; });
+  const data = d.baris.filter(x => !W.filter || W.filter === 'semua' || x.status === W.filter);
   new Tabel($('#wzTabel'), {
-    data, idKey: 'baris', ukuran: 50, cari: ['nama', 'nisn'], kosong: 'Tidak ada baris.', kolom: [
-      { k: 'baris', label: 'Baris', r: x => `<span class="mono">${x.baris}<\x2fspan>` },
+    data, idKey: '_i', ukuran: 50, cari: ['nama', 'nisn'], kosong: 'Tidak ada baris.', kolom: [
+      { k: '_i', label: banyak ? 'Sheet \u00b7 baris' : 'Baris', r: x => `<span class="mono">${banyak && x.lembar ? h(x.lembar) + ' \u00b7 ' : ''}${x.baris}<\x2fspan>` },
       { k: 'nama', label: 'Siswa', r: x => `<b>${h(x.nama || '-')}<\x2fb><br><small class="mono muted">${h(x.nisn || '-')}<\x2fsmall>` },
       { k: 'status', label: 'Status', r: x => `<span class="pill sm ${WZ_STATUS[x.status][1]}">${WZ_STATUS[x.status][0]}<\x2fspan>` },
       { k: '', label: 'Rincian', urut: false, r: x => (x.status === 'galat' ? `<span class="c-err">${h(x.alasan)}<\x2fspan>`
@@ -2453,7 +2419,7 @@ Object.assign(AKSI, {
         const x = await Api.panggil('imporSiswaDapodik', dpkBaris(W), Object.assign(wzOpsiServer(W), { uji: false }));
         if (!x.ok) throw new ApiGalat(x);
         W.hasil = x.data; W.hasilPesan = x.pesan; W.langkah = 4;
-        await segarkanBoot(); segarMaster(); Cache.hapus('ihtml_');
+        await segarkanBoot(); segarMaster(); Cache.hapus('ihtml_', 'idn');
         renderImporSiswa(); toast(x.pesan);
       } catch (e) { galat(e); }
     }, 'Menyimpan\u2026');
@@ -2461,23 +2427,22 @@ Object.assign(AKSI, {
   wzLaporan() {
     const W = S.ui.W, d = W.hasil || W.uji;
     if (!d) return;
-    unduhBlob(buatXlsx([{ nama: 'Laporan', judul: true, lebar: [8, 14, 34, 16, 80], baris: [['Baris', 'NISN', 'Nama', 'Status', 'Rincian']]
-      .concat(d.baris.map(x => [x.baris, x.nisn, x.nama, WZ_STATUS[x.status][0], x.status === 'galat' ? x.alasan : (x.perubahan || []).concat(x.catatan ? [x.catatan] : []).join('; ')])) }]),
+    unduhBlob(buatXlsx([{ nama: 'Laporan', judul: true, lebar: [10, 8, 14, 34, 16, 80], baris: [['Sheet', 'Baris', 'NISN', 'Nama', 'Status', 'Rincian']]
+      .concat(d.baris.map(x => [x.lembar || '', x.baris, x.nisn, x.nama, WZ_STATUS[x.status][0], x.status === 'galat' ? x.alasan : (x.perubahan || []).concat(x.catatan ? [x.catatan] : []).join('; ')])) }]),
       (d.disimpan ? 'Hasil' : 'Pemeriksaan') + '_Impor_Siswa.xlsx');
   },
   wzTemplat() {
-    const atas = [], bawah = [], gabung = [];
-    DPK_TEMPLAT.forEach(x => {
-      const c = atas.length;
-      if (Array.isArray(x)) { DPK_SUB.forEach((sub, i) => { atas.push(i ? '' : x[0]); bawah.push(sub); }); gabung.push(dpkHuruf(c) + '1:' + dpkHuruf(c + 5) + '1'); }
-      else { atas.push(x); bawah.push(''); gabung.push(dpkHuruf(c) + '1:' + dpkHuruf(c) + '2'); }
-    });
-    const petunjuk = [['Kolom', 'Keterangan'], ['Sumber', 'Format sama dengan ekspor Dapodik "Daftar Peserta Didik". Berkas ekspor Dapodik bisa langsung diunggah tanpa diubah.'],
-      ['Wajib', 'NISN (10 digit), Nama, Jenis Kelamin (L/P) untuk siswa baru. Kolom lain boleh kosong.'], ['Tanggal Lahir', 'yyyy-mm-dd (mis. 2008-07-21), dd/mm/yyyy, atau sel bertipe tanggal.'],
-      ['Rombel Saat Ini', 'Nama rombel, mis. X TKR 1. Di wizard, setiap rombel dipetakan ke kelas aplikasi.'], ['Dipakai aplikasi', 'Nama, NIPD, Jenis Kelamin, NISN, Tempat/Tanggal Lahir, Agama, Alamat (+RT, RW, Dusun, Kelurahan, Kecamatan, Kode Pos), HP/Telepon, E-Mail, SKHUN, Data Ayah/Ibu/Wali (Nama, Pekerjaan), Rombel Saat Ini, No Seri Ijazah, Sekolah Asal, Anak ke-berapa.'],
-      ['Kolom lain', 'Boleh tetap ada; diabaikan oleh wizard.']];
-    unduhBlob(buatXlsx([{ nama: 'Daftar Peserta Didik', judulBaris: 2, gabung, lebar: atas.map((x, i) => (i === 0 ? 5 : i === 1 ? 30 : 16)), baris: [atas, bawah] },
-      { nama: 'Petunjuk', judul: true, lebar: [18, 120], baris: petunjuk }]), 'Templat_Data_Siswa_Dapodik.xlsx');
+    const judul = TPL_DAPODIK.concat(TPL_RAPOR), nD = TPL_DAPODIK.length, akhir = dpkHuruf(judul.length - 1), awalR = dpkHuruf(nD), akhirD = dpkHuruf(nD - 1);
+    const lebar = judul.map((x, i) => (x === 'Nama' || x === 'Alamat' || x === 'Sekolah Asal' ? 30 : i >= nD ? 22 : /NIK|NISN|No KK|Rekening/.test(x) ? 18 : 14));
+    const petunjuk = [['Bagian', 'Keterangan'],
+      ['Sheet', 'Satu sheet per tingkat: 10, 11, 12. Semua sheet dibaca, jadi boleh juga satu sheet untuk semua siswa. Kolom Rombel Saat Ini dipakai memilih kelas tujuan.'],
+      ['Kolom A\u2013' + akhirD, 'Sama dengan ekspor Dapodik \u201cDaftar Peserta Didik\u201d, judul kolom di baris 1. Data dari Dapodik bisa langsung ditempel.'],
+      ['Kolom ' + awalR + '\u2013' + akhir, 'Isian identitas rapor yang tidak ada di Dapodik. Boleh dikosongkan; bisa dilengkapi nanti lewat Ubah siswa di menu Data Siswa.'],
+      ['Wajib', 'NISN (10 digit), Nama, dan JK (L\x2fP) untuk siswa baru. Kolom lain boleh kosong.'],
+      ['Tanggal', 'Tanggal Lahir dan Diterima Tanggal: yyyy-mm-dd (mis. 2008-07-21), dd\x2fmm\x2fyyyy, atau sel bertipe tanggal.'],
+      ['Disimpan', 'Rombel, Nama, NIPD, JK, NISN, Tempat & Tanggal Lahir, Agama, Alamat (+RT, RW, Dusun, Kelurahan, Kecamatan, Kode Pos), Telepon\x2fHP, E-Mail, SKHUN, Nama & Pekerjaan Ayah\x2fIbu\x2fWali, No Seri Ijazah, Sekolah Asal, Anak ke-berapa, dan semua kolom ' + awalR + '\u2013' + akhir + '.'],
+      ['Tidak disimpan', 'NIK, No KK, KPS\x2fKIP\x2fKKS\x2fPIP, rekening bank, penghasilan, jenjang pendidikan, tahun lahir orang tua, lintang\x2fbujur, dan kolom lain tidak dipakai rapor: dibaca lalu diabaikan.']];
+    unduhBlob(buatXlsx(TINGKAT.map(t => ({ nama: t, judul: true, lebar, baris: [judul] })).concat([{ nama: 'Petunjuk', judul: true, lebar: [16, 130], baris: petunjuk }])), 'Templat_Impor_Data_Siswa.xlsx');
   }
 });
 
@@ -2592,16 +2557,16 @@ function tglIso(s) {
 function hSiswa(el) {
   const f = S.ui.fSiswa || (S.ui.fSiswa = { q: '', tingkat: '', jurusan: '', kelas: '', status: 'Aktif' });
   const nL = S.siswa.filter(s => s.jenis_kelamin === 'L').length;
-  el.innerHTML = ph({ crumb: ['Data Siswa'], judul: 'Data Siswa', sub: `Kelola data pokok ${fmt.n(S.siswa.length)} peserta didik, penempatan kelas, dan identitas orang tua untuk lembar rapor.`,
-    aksi: `<button class="btn btn-out" data-aksi="siswaTempel">${ic('clipboard-plus')} Tempel massal dari Excel <kbd>Ctrl+V<\x2fkbd><\x2fbutton><button class="btn btn-lime" data-aksi="siswaForm">${ic('person-plus')} Tambah siswa<\x2fbutton>` }) +
+  el.innerHTML = ph({ crumb: ['Data Siswa'], judul: 'Data Siswa', sub: `Kelola data pokok dan identitas rapor ${fmt.n(S.siswa.length)} peserta didik, serta penempatan kelasnya.`,
+    aksi: `<button class="btn btn-out" data-aksi="siswaImpor">${ic('file-earmark-spreadsheet')} Impor Excel<\x2fbutton><button class="btn btn-lime" data-aksi="siswaForm">${ic('person-plus')} Tambah siswa<\x2fbutton>` }) +
   `<div class="card mb3"><div class="row between mb2"><div class="row"><span class="sm muted">Statistik:<\x2fspan><span class="pill p-lav">${ic('people')} Total ${fmt.n(S.siswa.length)}<\x2fspan><span class="pill p-mint">Laki-laki ${nL}<\x2fspan><span class="pill p-pink">Perempuan ${S.siswa.length - nL}<\x2fspan><\x2fdiv>
-      <div class="row"><button class="btn btn-sm btn-ghost" data-aksi="siswaTemplat">${ic('download')} Unduh templat<\x2fbutton><button class="btn btn-sm btn-ghost" data-aksi="siswaRoster">${ic('printer')} Cetak roster<\x2fbutton><\x2fdiv><\x2fdiv>
+      <div class="row"><button class="btn btn-sm btn-ghost" data-aksi="wzTemplat">${ic('download')} Unduh templat<\x2fbutton><button class="btn btn-sm btn-ghost" data-aksi="siswaRoster">${ic('printer')} Cetak roster<\x2fbutton><\x2fdiv><\x2fdiv>
     <div class="row"><div class="in-ic grow" style="min-width:220px"><i class="bi bi-search"><\x2fi><input class="in" id="sCari" placeholder="Cari berdasarkan nama, NISN, atau NIS\u2026" value="${h(f.q)}"><\x2fdiv>
       <select class="in" style="width:auto" data-fs="tingkat">${opsi(TINGKAT.map(t => [t, 'Tingkat ' + t]), f.tingkat, 'Semua tingkat')}<\x2fselect>
       <select class="in" style="width:auto" data-fs="jurusan">${opsi(jurusanList(), f.jurusan, 'Semua konsentrasi')}<\x2fselect>
       <select class="in" style="width:auto" data-fs="kelas">${opsi([['-', 'Belum berkelas']].concat(S.kelas.map(k => [k.id_kelas, k.nama_kelas])), f.kelas, 'Semua kelas')}<\x2fselect>
       <select class="in" style="width:auto" data-fs="status">${opsi(['Aktif', 'Lulus', 'Pindah', 'Keluar'], f.status, 'Semua status')}<\x2fselect><\x2fdiv><\x2fdiv>
-  <div class="al al-info mb3" style="align-items:center"><div class="ib sm" style="background:var(--violet);color:#fff">${ic('stars')}<\x2fdiv><div class="grow"><b>Punya data siswa di Excel atau Google Sheets?<\x2fb><div>Tempel ratusan baris sekaligus; sistem memvalidasi NISN unik, tanggal, dan kolom wajib sebelum disimpan.<\x2fdiv><\x2fdiv><button class="btn btn-sm btn-dark" data-aksi="siswaTempel">Coba tempel sekarang<\x2fbutton><\x2fdiv>
+  <div class="al al-info mb3" style="align-items:center;flex-wrap:wrap"><div class="ib sm" style="background:var(--violet);color:#fff">${ic('stars')}<\x2fdiv><div class="grow" style="min-width:200px"><b>Data pokok dan identitas rapor dalam satu berkas Excel<\x2fb><div>Templat berisi sheet 10, 11, 12 dengan kolom format Dapodik ditambah kolom identitas rapor. Isi atau tempel ekspor Dapodik, lalu impor; NISN unik, tanggal, dan kolom wajib diperiksa sebelum disimpan.<\x2fdiv><\x2fdiv><div class="row" style="gap:8px"><button class="btn btn-sm btn-out" data-aksi="wzTemplat">${ic('download')} Unduh templat<\x2fbutton><button class="btn btn-sm btn-dark" data-aksi="siswaImpor">${ic('file-earmark-spreadsheet')} Impor Excel<\x2fbutton><\x2fdiv><\x2fdiv>
   <div class="card p0"><div id="sPilihBar" class="row" hidden style="padding:12px 20px;background:var(--lime-soft);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0"><span class="pill p-dark" id="sPilihN">0<\x2fspan><b class="sm">siswa dipilih<\x2fb><span class="grow"><\x2fspan><button class="btn btn-sm btn-ghost" data-aksi="siswaBatalPilih">Batal pilih<\x2fbutton><button class="btn btn-sm btn-danger" data-aksi="siswaHapusPilih">${ic('trash')} Hapus terpilih<\x2fbutton><\x2fdiv><div id="tblSiswa"><\x2fdiv><\x2fdiv>`;
   const data = () => S.siswa.filter(s => { const k = S.idx.kelas[s.id_kelas]; return (!f.status || s.status === f.status) && (!f.kelas || (f.kelas === '-' ? !s.id_kelas : s.id_kelas === f.kelas)) && (!f.tingkat || (k && k.tingkat === f.tingkat)) && (!f.jurusan || (k && k.konsentrasi_keahlian === f.jurusan)); })
     .map(s => Object.assign({ _kelas: namaKelas(s.id_kelas) }, s));
@@ -2625,14 +2590,44 @@ function hSiswa(el) {
   $$('[data-fs]', el).forEach(s => s.addEventListener('change', () => { f[s.dataset.fs] = s.value; t.terpilih.clear(); barPilihSiswa([]); t.set(data()); muatFotoTabel(el); }));
 }
 function muatFotoTabel(el) { $$('[data-foto]', el).forEach(x => { const id = x.dataset.foto; if (!id) return; x.removeAttribute('data-foto'); gambar(id).then(u => { if (u) x.innerHTML = `<span class="av"><img src="${u}" alt=""><\x2fspan>`; }); }); }
+const IDN_KELOMPOK = [['Data diri', ['anak_ke', 'status_keluarga', 'telp', 'email']], ['Diterima di sekolah ini', ['diterima_kelas', 'diterima_tanggal', 'diterima_semester']],
+  ['Sekolah asal, ijazah & SKHUN', ['asal_nama', 'asal_alamat', 'ijazah_tahun', 'ijazah_nomor', 'skhun_tahun', 'skhun_nomor']],
+  ['Orang tua', ['alamat_ortu', 'telp_ortu', 'email_ortu', 'kerja_ayah', 'kerja_ibu']], ['Wali', ['nama_wali', 'alamat_wali', 'telp_wali', 'email_wali', 'kerja_wali']]];
+const IDN_LABEL = { anak_ke: 'Anak ke', status_keluarga: 'Status dalam keluarga', telp: 'Telepon\x2fHP siswa', email: 'Email siswa', diterima_kelas: 'Di kelas', diterima_tanggal: 'Pada tanggal',
+  diterima_semester: 'Semester', asal_nama: 'Nama sekolah asal', asal_alamat: 'Alamat sekolah asal', ijazah_tahun: 'Tahun ijazah', ijazah_nomor: 'Nomor seri ijazah', skhun_tahun: 'Tahun SKHUN',
+  skhun_nomor: 'Nomor SKHUN', alamat_ortu: 'Alamat orang tua', telp_ortu: 'Telepon orang tua', email_ortu: 'Email orang tua', kerja_ayah: 'Pekerjaan ayah', kerja_ibu: 'Pekerjaan ibu',
+  nama_wali: 'Nama wali', alamat_wali: 'Alamat wali', telp_wali: 'Telepon wali', email_wali: 'Email wali', kerja_wali: 'Pekerjaan wali' };
+const IDN_CONTOH = { anak_ke: '1', status_keluarga: 'Anak kandung', diterima_kelas: '10 TKR 1', diterima_tanggal: '15 Juli 2024', diterima_semester: '1 (satu)', ijazah_tahun: '2024', skhun_tahun: '2024' };
+const muatIdn = () => Cache.get('idn', () => Api.ambil('listData', 'identitas'), 60000);
+const labelIdn = b => IDN_LABEL[b.k] || b.labelKolom;
+function kelompokIdn(bidang) {
+  const ada = new Set(bidang.map(b => b.k)), dipakai = new Set();
+  const kel = IDN_KELOMPOK.map(x => [x[0], x[1].filter(k => ada.has(k))]).filter(x => x[1].length);
+  kel.forEach(x => x[1].forEach(k => dipakai.add(k)));
+  const sisa = bidang.filter(b => !dipakai.has(b.k)).map(b => b.k);
+  return sisa.length ? kel.concat([['Lainnya', sisa]]) : kel;
+}
+function formIdn(box, idn, isi) {
+  const per = Object.fromEntries(idn.bidang.map(b => [b.k, b]));
+  box.innerHTML = `<p class="xs muted mt0">Dicetak di halaman Identitas Peserta Didik (menu Identitas Rapor). Kosongkan bila tidak ada.<\x2fp>` + kelompokIdn(idn.bidang).map(g => `<div class="mt2"><b class="sm">${h(g[0])}<\x2fb><div class="fg c2 mt1">${g[1].map(k => { const b = per[k];
+    return `<div class="f"><label for="fi_${k}">${h(labelIdn(b))}${b.tampil ? '' : ' <span class="xs muted">(tidak dicetak)<\x2fspan>'}<\x2flabel><input class="in fsIdn" id="fi_${k}" data-k="${k}" maxlength="300" value="${h(isi[k] || '')}"${IDN_CONTOH[k] ? ` placeholder="Contoh: ${h(IDN_CONTOH[k])}"` : ''}><\x2fdiv>`; }).join('')}<\x2fdiv><\x2fdiv>`).join('');
+}
 function detailSiswa(id) {
   const s = S.idx.siswa[id]; if (!s) return;
   const baris = [['NISN', s.nisn], ['NIS', s.nis], ['Jenis kelamin', s.jenis_kelamin === 'P' ? 'Perempuan' : 'Laki-laki'], ['Tempat, tanggal lahir', `${s.tempat_lahir || '\u2013'}, ${fmt.tgl(s.tanggal_lahir, true)}`], ['Agama', s.agama], ['Kelas', namaKelas(s.id_kelas) + (s.no_absen ? ` (absen ${s.no_absen})` : '')], ['Nama ayah', s.nama_ayah], ['Nama ibu', s.nama_ibu], ['Nama orang tua di rapor', s.nama_orang_tua_rapor], ['Alamat', s.alamat], ['Status', s.status], ['Diperbarui', fmt.rel(s.diperbarui_pada)]];
   const m = modal({ judul: s.nama_lengkap, sub: 'Detail data pokok siswa', ikon: 'person-vcard', ukuran: 'lg',
     isi: `<div class="row" style="align-items:flex-start;gap:20px;flex-wrap:nowrap"><div id="dFoto">${s.file_foto ? '<div class="foto sk"><\x2fdiv>' : `<div class="foto" style="display:grid;place-items:center">${av(s.nama_lengkap, 'lg')}<\x2fdiv>`}<\x2fdiv>
-      <div class="grow g c2" style="gap:10px 20px">${baris.map(b => `<div><div class="xs muted">${b[0]}<\x2fdiv><b class="sm">${h(b[1] || '\u2013')}<\x2fb><\x2fdiv>`).join('')}<\x2fdiv><\x2fdiv>`,
+      <div class="grow g c2" style="gap:10px 20px">${baris.map(b => `<div><div class="xs muted">${b[0]}<\x2fdiv><b class="sm">${h(b[1] || '\u2013')}<\x2fb><\x2fdiv>`).join('')}<\x2fdiv><\x2fdiv>
+      <div id="dIdn" class="mt3"><div class="xs muted">Memuat identitas rapor\u2026<\x2fdiv><\x2fdiv>`,
     kaki: `<button class="btn btn-danger" style="margin-right:auto" data-aksi="siswaHapusDetail" data-id="${id}">${ic('trash')} Hapus<\x2fbutton><button class="btn btn-out" data-aksi="profilDariDetail" data-id="${id}">${ic('graph-up')} Lihat nilai<\x2fbutton><button class="btn btn-dark" data-aksi="siswaForm" data-id="${id}">${ic('pencil')} Ubah data<\x2fbutton>` });
   if (s.file_foto) gambar(s.file_foto).then(u => { const f = m.$('#dFoto'); if (f) f.innerHTML = u ? `<img class="foto" src="${u}" alt="Foto ${h(s.nama_lengkap)}">` : ''; });
+  muatIdn().then(idn => {
+    const box = m.$('#dIdn'); if (!box) return;
+    const isi = idn.data[id] || {}, ada = idn.bidang.filter(b => isi[b.k]), kosong = idn.bidang.filter(b => !isi[b.k]);
+    box.innerHTML = `<div class="f-sec">Identitas rapor <span class="pill sm ${kosong.length ? 'p-peach' : 'p-mint'}">${ada.length}\x2f${idn.bidang.length} terisi<\x2fspan><\x2fdiv>`
+      + (ada.length ? `<div class="g c2" style="gap:10px 20px">${ada.map(b => `<div><div class="xs muted">${h(labelIdn(b))}<\x2fdiv><b class="sm">${h(isi[b.k])}<\x2fb><\x2fdiv>`).join('')}<\x2fdiv>` : '')
+      + (kosong.length ? `<p class="xs muted mt2 mb0">Belum diisi: ${kosong.map(b => h(labelIdn(b))).join(', ')}.<\x2fp>` : '');
+  }).catch(e => { const box = m.$('#dIdn'); if (box) box.innerHTML = `<div class="xs c-warn">Identitas rapor gagal dimuat: ${h(e.message)}<\x2fdiv>`; });
 }
 function formSiswa(id) {
   const s = id ? S.idx.siswa[id] : { jenis_kelamin: 'L', agama: 'Islam', status: 'Aktif', id_kelas: '' };
@@ -2649,14 +2644,18 @@ function formSiswa(id) {
       <div class="fg c2">${fld('nama_ayah', 'Nama ayah kandung', s.nama_ayah, 'placeholder="Sesuai KK"')}${fld('nama_ibu', 'Nama ibu kandung', s.nama_ibu, 'placeholder="Sesuai KK"')}<\x2fdiv>
       <div class="tile" style="background:var(--butter);border-color:transparent">${fld('nama_orang_tua_rapor', 'Nama orang tua di rapor', s.nama_orang_tua_rapor, 'placeholder="Kosongkan untuk memakai nama ayah"')}<p class="xs mb0" style="color:var(--butter-ink)">Dicetak pada kolom tanda tangan Orang Tua di rapor resmi. Bila siswa bersama wali atau salah satu orang tua telah meninggal, tulis nama penanggung jawab utama.<\x2fp><\x2fdiv>
       <div class="f"><label for="fs_alamat">Alamat tempat tinggal<\x2flabel><textarea class="in" id="fs_alamat" name="alamat" rows="2" maxlength="250">${h(s.alamat || '')}<\x2ftextarea><\x2fdiv>
-      ${id ? `<div class="f-sec">3. Pasfoto siswa<\x2fdiv><div class="dropzone" id="dzFoto"><img class="foto" id="fsFoto" alt="" style="display:none"><div class="grow"><b>${ic('cloud-arrow-up')} Unggah foto resmi siswa<\x2fb><div class="sm muted">JPG\x2fPNG maks. 2 MB, otomatis diperkecil ke 400 px. Foto tidak dicetak di rapor.<\x2fdiv>
+      <div class="f-sec">3. Identitas rapor<\x2fdiv><div id="fsIdn"><div class="xs muted">Memuat isian identitas\u2026<\x2fdiv><\x2fdiv>
+      ${id ? `<div class="f-sec">4. Pasfoto siswa<\x2fdiv><div class="dropzone" id="dzFoto"><img class="foto" id="fsFoto" alt="" style="display:none"><div class="grow"><b>${ic('cloud-arrow-up')} Unggah foto resmi siswa<\x2fb><div class="sm muted">JPG\x2fPNG maks. 2 MB, otomatis diperkecil ke 400 px. Foto tidak dicetak di rapor.<\x2fdiv>
         <label class="btn btn-sm btn-out mt2" style="cursor:pointer">${ic('image')} Pilih dari komputer<input type="file" accept="image\x2fjpeg,image\x2fpng" id="fsFile" hidden><\x2flabel><\x2fdiv><\x2fdiv>` : ''}
-      <div class="f-sec">${id ? 4 : 3}. Status & rombongan belajar<\x2fdiv>
+      <div class="f-sec">${id ? 5 : 4}. Status & rombongan belajar<\x2fdiv>
       <div class="fg c2"><div class="f"><label for="fs_kelas">Penempatan kelas (TA ${h(S.ta)})<\x2flabel><select class="in" id="fs_kelas" name="id_kelas">${opsi(S.kelas.map(k => [k.id_kelas, k.nama_kelas]), s.id_kelas, 'Belum ditempatkan')}<\x2fselect><\x2fdiv>
         <div class="f"><span class="lbl">Status siswa<\x2fspan><select class="in" name="status">${opsi(['Aktif', 'Pindah', 'Keluar', 'Lulus'], s.status)}<\x2fselect><\x2fdiv><\x2fdiv>
       <div id="fsGalat" class="al al-err" hidden><\x2fdiv><\x2fform>`,
     kaki: `${id ? `<button class="btn btn-danger" data-hapus style="margin-right:auto">${ic('trash')} Hapus<\x2fbutton>` : ''}<button class="btn btn-out" data-tutup>Batal<\x2fbutton>${id ? '' : '<button class="btn btn-vio" data-simpan="lagi">Simpan & tambah lagi<\x2fbutton>'}<button class="btn btn-lime" data-simpan="tutup">${ic('floppy')} Simpan data siswa<\x2fbutton>` });
   m.$$('[data-jk]').forEach(b => b.onclick = () => { m.$$('[data-jk]').forEach(x => x.classList.toggle('aktif', x === b)); m.$('[name=jenis_kelamin]').value = b.dataset.jk; });
+  let idnAsli = null;
+  muatIdn().then(idn => { const box = m.$('#fsIdn'); if (!box) return; idnAsli = Object.assign({}, (id && idn.data[id]) || {}); formIdn(box, idn, idnAsli); })
+    .catch(e => { const box = m.$('#fsIdn'); if (box) box.innerHTML = `<div class="al al-warn">${ic('exclamation-triangle')}<div>Isian identitas gagal dimuat: ${h(e.message)}. Data pokok tetap bisa disimpan.<\x2fdiv><\x2fdiv>`; });
   if (id && s.file_foto) gambar(s.file_foto).then(u => { const i = m.$('#fsFoto'); if (u && i) { i.src = u; i.style.display = 'block'; } });
   const file = m.$('#fsFile');
   if (file) file.onchange = async () => {
@@ -2677,15 +2676,27 @@ function formSiswa(id) {
     if (masalah) { g.hidden = false; g.innerHTML = ic('exclamation-octagon') + ' ' + h(masalah); return; }
     g.hidden = true;
     if (id) d.id_siswa = id;
+    if (idnAsli) {
+      const u = {};
+      m.$$('.fsIdn').forEach(x => { const k = x.dataset.k, ke = x.value.trim(), dari = String(idnAsli[k] || '').trim(); if (ke !== dari) u[k] = { dari, ke }; });
+      if (Object.keys(u).length) d.idn = u;
+    }
     await proses(b, async () => {
       try {
-        const r = await Api.ambil('simpanData', 'siswa', d);
+        const r = await Api.ambil('simpanData', 'siswa', d), idnBaru = r.idn;
+        delete r.idn;
+        const c = Cache.ambil('idn');
+        if (c && idnBaru) { if (Object.keys(idnBaru).length) c.data[r.id_siswa] = idnBaru; else delete c.data[r.id_siswa]; }
+        Cache.hapus('ihtml_');
+        if (id && idnAsli) idnAsli = Object.assign({}, idnBaru || {});
         const baru = Object.assign({}, S.idx.siswa[r.id_siswa] || {}, r, { id_kelas: d.id_kelas });
         if (S.idx.siswa[r.id_siswa]) Object.assign(S.idx.siswa[r.id_siswa], baru); else S.siswa.push(baru);
-        indeks(); segarMaster(); toast('Data siswa ' + r.nama_lengkap + ' tersimpan.');
+        const nIdn = Object.keys(d.idn || {}).length;
+        indeks(); segarMaster(); toast('Data siswa ' + r.nama_lengkap + ' tersimpan' + (nIdn ? ` (${nIdn} isian identitas rapor)` : '') + '.');
         if (lagi) { m.$('#fSiswa').reset(); m.$('#fs_nisn').focus(); } else m.tutup();
         if (S.hal === 'siswa') hSiswa($('#pg-siswa'));
-      } catch (e) { g.hidden = false; g.innerHTML = ic('exclamation-octagon') + ' ' + h(e.message); }
+        else if (S.hal === 'identitas' && S.ui.I) hIdentitas($('#pg-identitas'), { id_kelas: S.ui.I.id, tab: 'cetak' });
+      } catch (e) { if (e.kode === 'KONFLIK') Cache.hapus('idn'); g.hidden = false; g.innerHTML = ic('exclamation-octagon') + ' ' + h(e.message); }
     }, 'Menyimpan\u2026');
   };
   m.$$('[data-simpan]').forEach(b => b.onclick = () => simpan(b, b.dataset.simpan === 'lagi'));
@@ -2726,62 +2737,6 @@ function tawarHapusPaksa(daftar) {
   inp.addEventListener('input', () => { b.disabled = inp.value.trim() !== 'HAPUS'; });
   b.onclick = () => proses(b, async () => { await jalankanHapusSiswa(daftar.map(d => d.id_siswa), true); m.tutup(); }, 'Menghapus\u2026');
 }
-const KOLOM_TEMPEL = ['nisn', 'nis', 'nama_lengkap', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'agama', 'nama_ayah', 'nama_ibu', 'nama_orang_tua_rapor', 'alamat', 'kelas'];
-const LABEL_TEMPEL = ['NISN', 'NIS', 'Nama Lengkap', 'L\x2fP', 'Tempat Lahir', 'Tanggal Lahir', 'Agama', 'Nama Ayah', 'Nama Ibu', 'Nama Ortu di Rapor', 'Alamat', 'Kelas'];
-function tempelSiswa() {
-  let baris = [];
-  const m = modal({ judul: 'Tempel massal data siswa', sub: 'Impor dari spreadsheet tanpa unggah berkas CSV', ikon: 'table', tone: 'mint', ukuran: 'xl', tutupLuar: false, isi: '', kaki: '' });
-  const langkah = n => `<div class="steps mb3">${['Salin dari Excel', 'Validasi', 'Simpan'].map((x, i) => `<div class="st ${i + 1 === n ? 'aktif' : i + 1 < n ? 'done' : ''}"><span class="n">${i + 1 < n ? ic('check2') : i + 1}<\x2fspan>${x}<\x2fdiv>`).join('')}<\x2fdiv>`;
-  const satu = () => {
-    m.isi(`${langkah(1)}<p class="sm mt0">Salin baris data dari Excel\x2fGoogle Sheets dengan urutan kolom berikut, lalu tempel di kotak (header boleh ikut, akan dilewati otomatis):<\x2fp>
-      <div class="row mb2">${LABEL_TEMPEL.map((l, i) => `<span class="pill sm ${i < 4 ? 'p-lav' : 'p-gray'}">${i + 1}. ${l}${i === 0 || i === 2 || i === 3 ? ' *' : ''}<\x2fspan>`).join('')}<\x2fdiv>
-      <textarea class="in mono" id="tpArea" rows="10" placeholder="0084920191\t2425101\tAditya Pratama Ramadhan\tL\tSangatta\t14\x2f05\x2f2008\tIslam\tBambang\t\u2026"><\x2ftextarea>
-      <p class="xs muted">Tanggal boleh dd\x2fmm\x2fyyyy atau yyyy-mm-dd. Kolom Kelas diisi nama kelas lengkap tahun ajaran aktif (opsional).<\x2fp>`);
-    m.kaki(`<button class="btn btn-ghost" data-aksi="siswaTemplat" style="margin-right:auto">${ic('download')} Unduh templat kolom<\x2fbutton><button class="btn btn-out" data-tutup>Batal<\x2fbutton><button class="btn btn-dark" id="tpLanjut">Validasi data ${ic('arrow-right')}<\x2fbutton>`);
-    m.$('#tpLanjut').onclick = () => {
-      const rows = parseTSV(m.$('#tpArea').value);
-      if (rows.length && /nisn/i.test(rows[0][0] || '')) rows.shift();
-      if (!rows.length) return toast('Tempel data dari Excel terlebih dahulu.', 'warn');
-      const ada = new Set(S.siswa.map(s => s.nisn)), dlmTempel = {}, kelasNama = new Set(S.kelas.map(k => k.nama_kelas.toLowerCase()));
-      baris = rows.map((r, i) => {
-        const o = {}; KOLOM_TEMPEL.forEach((k, j) => { o[k] = String(r[j] || '').trim(); });
-        o.nisn = o.nisn.replace(/\D/g, ''); if (o.nisn.length && o.nisn.length < 10 && /^\d+$/.test(o.nisn) && o.nisn.length >= 8) o.nisn = o.nisn.padStart(10, '0');
-        o.jenis_kelamin = /^p/i.test(o.jenis_kelamin) ? 'P' : /^l/i.test(o.jenis_kelamin) ? 'L' : o.jenis_kelamin;
-        const t = tglIso(o.tanggal_lahir); o.alasan = '';
-        if (!/^\d{10}$/.test(o.nisn)) o.alasan = 'NISN harus 10 digit';
-        else if (ada.has(o.nisn)) o.alasan = 'NISN sudah terdaftar';
-        else if (dlmTempel[o.nisn]) o.alasan = 'NISN duplikat (baris ' + dlmTempel[o.nisn] + ')';
-        else if (!o.nama_lengkap) o.alasan = 'Nama wajib diisi';
-        else if (['L', 'P'].indexOf(o.jenis_kelamin) < 0) o.alasan = 'L\x2fP tidak valid';
-        else if (t === null) o.alasan = 'Tanggal lahir tidak dikenali';
-        else if (o.kelas && !kelasNama.has(o.kelas.toLowerCase())) o.alasan = 'Kelas tidak ditemukan';
-        o.tanggal_lahir = t || ''; dlmTempel[o.nisn] = dlmTempel[o.nisn] || i + 1; o.no = i + 1;
-        return o;
-      });
-      dua();
-    };
-  };
-  const dua = () => {
-    const valid = baris.filter(b => !b.alasan), salah = baris.length - valid.length;
-    m.isi(`${langkah(2)}<div class="row between mb2"><b>Tabel pratinjau & pengecekan<\x2fb><div class="row"><span class="pill p-mint">${ic('check-circle')} ${valid.length} valid<\x2fspan>${salah ? `<span class="pill p-danger">${ic('x-circle')} ${salah} galat<\x2fspan>` : ''}<\x2fdiv><\x2fdiv>
-      <div class="tw" style="max-height:52vh"><table class="tbl dense"><thead><tr><th>No<\x2fth><th>Status<\x2fth><th>NISN<\x2fth><th>Nama siswa<\x2fth><th>L\x2fP<\x2fth><th>Tgl lahir<\x2fth><th>Kelas<\x2fth><\x2ftr><\x2fthead><tbody>
-      ${baris.map(b => `<tr style="${b.alasan ? 'background:var(--danger-soft)' : ''}"><td class="mono">${b.no}<\x2ftd><td>${b.alasan ? `<span class="pill sm p-danger">${h(b.alasan)}<\x2fspan>` : '<span class="pill sm p-mint">Valid<\x2fspan>'}<\x2ftd><td class="mono">${h(b.nisn)}<\x2ftd><td>${h(b.nama_lengkap)}<\x2ftd><td>${h(b.jenis_kelamin)}<\x2ftd><td>${fmt.tgl(b.tanggal_lahir)}<\x2ftd><td class="sm">${h(b.kelas || '\u2013')}<\x2ftd><\x2ftr>`).join('')}<\x2ftbody><\x2ftable><\x2fdiv>
-      <div class="al al-info mt2">${ic('info-circle')}<div><b>${valid.length} baris valid<\x2fb> siap diimpor${salah ? `, <b class="c-err">${salah} baris perlu diperbaiki<\x2fb> dan tidak akan disimpan` : ''}.<\x2fdiv><\x2fdiv>`);
-    m.kaki(`<button class="btn btn-out" id="tpKembali" style="margin-right:auto">${ic('arrow-left')} Perbaiki data<\x2fbutton><button class="btn btn-out" data-tutup>Batal<\x2fbutton><button class="btn btn-lime" id="tpSimpan" ${valid.length ? '' : 'disabled'}>${ic('cloud-upload')} Simpan ${valid.length} siswa valid<\x2fbutton>`);
-    m.$('#tpKembali').onclick = satu;
-    m.$('#tpSimpan').onclick = e => proses(e.currentTarget, async () => {
-      try {
-        const r = await Api.ambil('tempelMassal', 'siswa', valid);
-        await segarkanBoot(); segarMaster();
-        m.isi(`${langkah(3)}<div class="empty"><div class="ill" style="background:var(--mint);color:var(--mint-ink)">${ic('check2-all')}<\x2fdiv><b>${r.disimpan} siswa berhasil disimpan<\x2fb><div class="sm">${r.gagal.length ? r.gagal.length + ' baris ditolak server:' : 'Semua baris valid tersimpan ke database.'}<\x2fdiv><\x2fdiv>
-          ${r.gagal.length ? `<div class="tw"><table class="tbl dense"><thead><tr><th>Baris<\x2fth><th>NISN<\x2fth><th>Alasan<\x2fth><\x2ftr><\x2fthead><tbody>${r.gagal.map(g => `<tr><td>${g.baris}<\x2ftd><td class="mono">${h(g.nisn)}<\x2ftd><td>${h(g.alasan)}<\x2ftd><\x2ftr>`).join('')}<\x2ftbody><\x2ftable><\x2fdiv>` : ''}`);
-        m.kaki('<button class="btn btn-dark" data-tutup>Selesai<\x2fbutton>');
-        if (S.hal === 'siswa') hSiswa($('#pg-siswa'));
-      } catch (x) { galat(x); }
-    }, 'Menyimpan\u2026');
-  };
-  satu();
-}
 Object.assign(AKSI, {
   siswaForm: t => formSiswa(t.dataset.id),
   siswaDetail: t => detailSiswa(t.dataset.id),
@@ -2789,9 +2744,8 @@ Object.assign(AKSI, {
   siswaHapusPilih: () => hapusSiswaUI([...S.ui.tSiswa.terpilih]),
   siswaHapusDetail(t) { tumpukanModal.slice().forEach(m => m.tutup()); hapusSiswaUI([t.dataset.id]); },
   siswaBatalPilih() { S.ui.tSiswa.terpilih.clear(); S.ui.tSiswa.render(); barPilihSiswa([]); muatFotoTabel($('#pg-siswa')); },
-  siswaTempel: () => tempelSiswa(),
+  siswaImpor() { if (!S.ui.W || !S.ui.W.langkah || S.ui.W.langkah === 4) S.ui.W = { langkah: 1 }; buka('imporsiswa'); },
   profilDariDetail(t) { tumpukanModal.slice().forEach(m => m.tutup()); profilSiswa(t.dataset.id); },
-  siswaTemplat: () => unduhCsv('Templat_Data_Siswa_Erapor.csv', [LABEL_TEMPEL, ['0084920191', '24.4101', 'Contoh Nama Siswa', 'L', 'Sangatta', '14\x2f05\x2f2008', 'Islam', 'Nama Ayah', 'Nama Ibu', '', 'Jl. Contoh No. 1', S.kelas[0] ? S.kelas[0].nama_kelas : '']]),
   siswaRoster() {
     const rows = S.ui.tSiswa ? S.ui.tSiswa.tampil : S.siswa;
     cetakHtml(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Roster Siswa<\x2ftitle><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;font-size:9pt}h2{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:.5pt solid #000;padding:3px 5px;text-align:left}th{background:#CCFFFF}<\x2fstyle><\x2fhead><body>
